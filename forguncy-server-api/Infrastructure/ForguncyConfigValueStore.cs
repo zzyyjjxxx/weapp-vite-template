@@ -45,6 +45,31 @@ public sealed class ForguncyConfigValueStore : IConfigValueStore
         }
     }
 
+    public string? ReadOptional(string item)
+    {
+        if (string.IsNullOrWhiteSpace(item))
+        {
+            throw new ArgumentException("A config item is required.", nameof(item));
+        }
+
+        try
+        {
+            var row = ReadRow(item);
+            var value = ReadValue(row, "value");
+            return value is string text && !string.IsNullOrWhiteSpace(text)
+                ? text.Trim()
+                : null;
+        }
+        catch (InvalidOperationException)
+        {
+            throw;
+        }
+        catch (Exception)
+        {
+            throw InvalidConfiguration();
+        }
+    }
+
     public void Set(string item, string value)
     {
         if (string.IsNullOrWhiteSpace(item) || string.IsNullOrWhiteSpace(value))

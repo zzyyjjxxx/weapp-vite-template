@@ -268,7 +268,7 @@
 <body>
   <main class="app">
     <h1>企业用地需求 API 快速测试</h1>
-    <p class="subtitle">可先查询企业，再登录并自动携带 access token，直接测试 9 个正式接口并查看原始响应。</p>
+    <p class="subtitle">可先查询企业，再登录并自动携带 access token，直接测试 10 个正式接口并查看原始响应。</p>
 
     <section class="toolbar">
       <div class="field">
@@ -331,7 +331,23 @@
 
       <article class="card">
         <div class="card-heading">
-          <h2>3. 刷新 Token</h2>
+          <h2>3. 微信手机号登录</h2>
+          <span class="route">POST /customapi/enterpriseapi/wechatphonelogin</span>
+        </div>
+        <p class="hint">把小程序 getPhoneNumber 回调中的 event.detail.code 粘贴到这里；不要把 AppSecret 放在客户端。</p>
+        <div class="field">
+          <label for="wechatPhoneCode">code</label>
+          <input id="wechatPhoneCode" autocomplete="off" placeholder="微信手机号动态 code">
+        </div>
+        <div class="actions">
+          <button id="wechatPhoneLoginButton" type="button">手机号登录</button>
+        </div>
+        <pre id="wechatPhoneLoginResult" class="result">尚未调用</pre>
+      </article>
+
+      <article class="card">
+        <div class="card-heading">
+          <h2>4. 刷新 Token</h2>
           <span class="route">POST /customapi/enterpriseapi/refresh</span>
         </div>
         <div class="field">
@@ -346,7 +362,7 @@
 
       <article class="card">
         <div class="card-heading">
-          <h2>4. 企业信息</h2>
+          <h2>5. 企业信息</h2>
           <span class="route">GET /customapi/enterpriseapi/getinfo</span>
         </div>
         <p class="hint">使用当前 access token 查询企业名称、统一社会信用代码、县区和区域。</p>
@@ -358,7 +374,7 @@
 
       <article class="card">
         <div class="card-heading">
-          <h2>5. 发送短信验证码</h2>
+          <h2>6. 发送短信验证码</h2>
           <span class="route">POST /customapi/enterpriseapi/sendcode</span>
         </div>
         <div class="field">
@@ -373,7 +389,7 @@
 
       <article class="card">
         <div class="card-heading">
-          <h2>6. 校验短信验证码</h2>
+          <h2>7. 校验短信验证码</h2>
           <span class="route">POST /customapi/enterpriseapi/verifycode</span>
         </div>
         <div class="fields">
@@ -394,7 +410,7 @@
 
       <article class="card">
         <div class="card-heading">
-          <h2>7. 查询用地需求</h2>
+          <h2>8. 查询用地需求</h2>
           <span class="route">GET /customapi/landdemandapi/getlanddemand</span>
         </div>
         <p class="hint">使用当前 access token，企业归属从 Token 的 name claim 获取。</p>
@@ -406,7 +422,7 @@
 
       <article class="card wide">
         <div class="card-heading">
-          <h2>8. 新增用地需求</h2>
+          <h2>9. 新增用地需求</h2>
           <span class="route">POST /customapi/landdemandapi/addlanddemand</span>
         </div>
         <div class="field">
@@ -421,7 +437,7 @@
 
       <article class="card wide">
         <div class="card-heading">
-          <h2>9. 更新用地需求</h2>
+          <h2>10. 更新用地需求</h2>
           <span class="route">POST /customapi/landdemandapi/updatelanddemand</span>
         </div>
         <div class="field">
@@ -665,6 +681,18 @@
               username: $("#loginUsername").value.trim(),
               password: $("#loginPassword").value
             }
+          );
+          applyTokenResponse(result);
+          return result;
+        });
+      });
+
+      $("#wechatPhoneLoginButton").addEventListener("click", function () {
+        run("wechatPhoneLoginButton", "wechatPhoneLoginResult", async function () {
+          var result = await callApi(
+            "POST",
+            "/customapi/enterpriseapi/wechatphonelogin",
+            { code: $("#wechatPhoneCode").value.trim() }
           );
           applyTokenResponse(result);
           return result;

@@ -19,7 +19,8 @@ public sealed class EnterpriseCompositionRoot
         LandDemandService landDemandService,
         IJwtTokenService tokens,
         Func<SqlSugarClient> clientFactory,
-        Func<IDataAccess, SmsVerificationService>? smsVerificationServiceFactory)
+        Func<IDataAccess, SmsVerificationService>? smsVerificationServiceFactory,
+        WechatPhoneLoginService wechatPhoneLoginService)
     {
         AuthService = authService;
         EnterpriseService = enterpriseService;
@@ -27,6 +28,8 @@ public sealed class EnterpriseCompositionRoot
         Tokens = tokens;
         ClientFactory = clientFactory;
         this.smsVerificationServiceFactory = smsVerificationServiceFactory;
+        WechatPhoneLoginService = wechatPhoneLoginService
+            ?? throw new ArgumentNullException(nameof(wechatPhoneLoginService));
     }
 
     private readonly Func<IDataAccess, SmsVerificationService>? smsVerificationServiceFactory;
@@ -40,6 +43,8 @@ public sealed class EnterpriseCompositionRoot
     public IJwtTokenService Tokens { get; }
 
     public Func<SqlSugarClient> ClientFactory { get; }
+
+    public WechatPhoneLoginService WechatPhoneLoginService { get; }
 
     public SmsVerificationService CreateSmsVerificationService(IDataAccess dataAccess)
     {
@@ -79,6 +84,20 @@ public sealed class EnterpriseCompositionRoot
         var tokens = new JwtTokenService(options);
         var enterpriseRepository = new EnterpriseRepository(clientFactory);
         var enterpriseService = new EnterpriseService(enterpriseRepository);
+        var authService = new AuthService(
+            new UserRepository(clientFactory),
+            new PasswordHasher(),
+            tokens,
+            options.JwtLifetime,
+            options.JwtRefreshLifetime);
+        var wechatOptions = ForguncyWechatConfigurationReader.Read(dataAccess);
+        IWechatPhoneNumberClient wechatPhoneNumberClient = wechatOptions is null
+            ? new UnavailableWechatPhoneNumberClient()
+            : new HttpWechatPhoneNumberClient(new HttpClient(), wechatOptions);
+        var wechatPhoneLoginService = new WechatPhoneLoginService(
+            wechatPhoneNumberClient,
+            enterpriseService,
+            authService);
         var authenticationClient = new HttpSmsAuthenticationClient(new HttpClient());
         var smsGateway = new HttpSmsGateway(new HttpClient());
         Func<IDataAccess, SmsVerificationService> smsVerificationServiceFactory = currentDataAccess =>
@@ -94,12 +113,7 @@ public sealed class EnterpriseCompositionRoot
 
         return Task.FromResult(
             new EnterpriseCompositionRoot(
-                new AuthService(
-                    new UserRepository(clientFactory),
-                    new PasswordHasher(),
-                    tokens,
-                    options.JwtLifetime,
-                    options.JwtRefreshLifetime),
+                authService,
                 enterpriseService,
                 new LandDemandService(
                     enterpriseService,
@@ -107,11 +121,17 @@ public sealed class EnterpriseCompositionRoot
                     () => DateTimeOffset.Now),
                 tokens,
                 clientFactory,
-                smsVerificationServiceFactory));
+                smsVerificationServiceFactory,
+                wechatPhoneLoginService));
     }
 
     public Task<LoginResult> LoginAsync(LoginRequest request, CancellationToken cancellationToken) =>
         AuthService.LoginAsync(request, cancellationToken);
+
+    public Task<WechatPhoneLoginResult> WechatPhoneLoginAsync(
+        string code,
+        CancellationToken cancellationToken) =>
+        WechatPhoneLoginService.LoginAsync(code, cancellationToken);
 
     public Task<RefreshResult> RefreshAsync(string refreshToken, CancellationToken cancellationToken) =>
         AuthService.RefreshAsync(refreshToken, cancellationToken);

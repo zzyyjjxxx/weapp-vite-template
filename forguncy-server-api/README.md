@@ -1,9 +1,10 @@
 # Forguncy enterprise land-demand Web API
 
-This class library targets Forguncy 8.0.4 and exposes nine custom Web API routes:
+This class library targets Forguncy 8.0.4 and exposes ten custom Web API routes:
 
 ```text
 POST /customapi/enterpriseapi/login
+POST /customapi/enterpriseapi/wechatphonelogin
 POST /customapi/enterpriseapi/refresh
 POST /customapi/enterpriseapi/getenterprise
 GET /customapi/enterpriseapi/getinfo
@@ -19,8 +20,8 @@ Forguncy 8.0.4 target are included in `lib/` and both project files reference
 that repository directory by default. `ForguncyBin` can still be overridden
 when building against a deliberately selected external Forguncy SDK.
 
-The enterprise routes own pre-login enterprise lookup, login, refresh, and
-enterprise profile lookup. The pre-login lookup accepts JSON or URL-encoded
+The enterprise routes own pre-login enterprise lookup, password login, WeChat
+phone login, refresh, and enterprise profile lookup. The pre-login lookup accepts JSON or URL-encoded
 form data with a `keyword` containing the legal representative phone or credit
 code. It only returns records whose `scale=1`, and
 returns `{"exists":true,"creditcode":"..."}` on success or
@@ -50,6 +51,28 @@ JWT `name` claim. Business ownership is derived exclusively from the validated
 access token's `name` claim; it is never read from the request body, query
 string, or path. Only the refresh route accepts a refresh token, and it
 consumes nothing else.
+
+## WeChat phone login contract
+
+The mini-program sends the short-lived `event.detail.code` from a user-triggered
+`getPhoneNumber` button to:
+
+```text
+POST /customapi/enterpriseapi/wechatphonelogin
+{"code":"<wechat-phone-code>"}
+```
+
+The API server, never the mini-program, uses `WECHAT_MP_APP_ID` and
+`WECHAT_MP_APP_SECRET` from the Forguncy `config` table to obtain a WeChat
+access token and call `wxa/business/getuserphonenumber`. It then matches the
+verified `purePhoneNumber` exactly against `m_preliminary_list.telephone`,
+requires `scale=1`, resolves the matching `c_userinfo.creditCode`, checks
+`isopen=1`, and returns the same access/refresh token pair as password login.
+The route rejects an invalid, reused, or unmapped code with
+`{"error":"invalid_credentials"}` and returns
+`{"error":"wechat_phone_unavailable"}` with HTTP 503 when the WeChat
+configuration or upstream service is unavailable. App secrets are never
+returned to or bundled into the mini-program.
 
 ## SMS verification contract
 
@@ -235,6 +258,7 @@ connection information, signing keys, SQL text, or credentials.
 | Send code | 502 | `{"success":false,"status":"failed"}` |
 | Verify code | 400 | `{"success":false,"status":"failed"}` |
 | Verify code | 410 | `{"success":false,"status":"expired"}` |
+| WeChat phone login | 503 | `{"error":"wechat_phone_unavailable"}` |
 | Get land demand | 404 | `{"error":"land_demand_not_found"}` |
 | Add land demand | 409 | `{"error":"land_demand_exists"}` |
 | All routes | 500 | `{"error":"server_error"}` |
@@ -296,6 +320,8 @@ generates or fills the value and persists it before serving login requests.
 | `FGC_JWT_ISSUER` | JWT issuer | Generates `forguncy-server-api-` plus a new 32-character lowercase GUID. |
 | `FGC_JWT_EXPIRES_MINUTES` | Token lifetime in minutes | Stores `60`. |
 | `FGC_JWT_REFRESH_EXPIRES_MINUTES` | Refresh-token lifetime in minutes | Stores `10080`. |
+| `WECHAT_MP_APP_ID` | WeChat mini-program AppID | Phone login remains unavailable when either WeChat item is absent. |
+| `WECHAT_MP_APP_SECRET` | WeChat mini-program AppSecret | Phone login remains unavailable when either WeChat item is absent. |
 | `client_id` | SMS authentication client id | Required; no default. |
 | `client_secret` | SMS authentication client secret | Required; no default. |
 | `tenant` | SMS authentication tenant | Required; no default. |
@@ -311,13 +337,13 @@ not put JWT values in environment variables or commit them to source control.
 Restart the Forguncy application process after changing JWT rows in the
 `config` table so the composition is rebuilt.
 
-Expose all nine routes only through the Forguncy site's HTTPS endpoint or an
+Expose all ten routes only through the Forguncy site's HTTPS endpoint or an
 equivalent trusted network boundary. Never expose credentials through an
 unprotected direct HTTP endpoint.
 
 ## HTML API quick test
 
-api-test.html is a dependency-free browser test page for all nine routes.
+api-test.html is a dependency-free browser test page for all ten routes.
 Set the API base URL, log in, and then use the access token to call the
 enterprise, SMS, and land-demand operations. The add/update payloads are
 editable JSON and start with a draft example (landusedemand=2).
@@ -398,5 +424,5 @@ Upload the DLL bundle from `bin\Release\net472`, including
 `config` table as described above. Configure the existing database connection
 only through the Forguncy `config` table row where `item='ssl'`; the API does
 not initialize that database. The designer integration intentionally contains
-only the nine documented routes; issue, validate, logout, and legacy aliases
+only the ten documented routes; issue, validate, logout, and legacy aliases
 are intentionally absent by design.

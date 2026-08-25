@@ -6,6 +6,16 @@ interface CheckedDetail extends DetailValue {
   checked?: unknown
 }
 
+interface WechatPhoneDetail {
+  code?: unknown
+  errMsg?: unknown
+  errno?: unknown
+}
+
+interface WechatPhoneEvent {
+  detail?: unknown
+}
+
 function isObject(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null
 }
@@ -16,6 +26,39 @@ export function readStringDetail(detail: unknown): string {
   }
   const value = (detail as DetailValue).value
   return typeof value === 'string' ? value : ''
+}
+
+export function readWechatPhoneCodeDetail(detail: unknown): {
+  code: string
+  error: string
+} {
+  const eventDetail = isObject(detail)
+    && isObject((detail as WechatPhoneEvent).detail)
+    ? (detail as WechatPhoneEvent).detail
+    : detail
+  if (!isObject(eventDetail)) {
+    return { code: '', error: '未获取到微信手机号授权，请重新点击' }
+  }
+
+  const phoneDetail = eventDetail as WechatPhoneDetail
+  const code = typeof phoneDetail.code === 'string' ? phoneDetail.code.trim() : ''
+  if (code) {
+    return { code, error: '' }
+  }
+
+  const errorText = typeof phoneDetail.errMsg === 'string'
+    ? phoneDetail.errMsg.toLowerCase()
+    : ''
+  const isDenied = errorText.includes('deny')
+    || errorText.includes('cancel')
+    || phoneDetail.errno === 104
+
+  return {
+    code: '',
+    error: isDenied
+      ? '需要授权微信手机号后才能登录'
+      : '未获取到微信手机号授权，请重新点击',
+  }
 }
 
 export function readStringArrayDetail(detail: unknown): string[] {

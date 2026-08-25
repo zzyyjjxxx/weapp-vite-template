@@ -6,6 +6,7 @@ import type {
   EnterpriseLookupResult,
   EnterpriseProfile,
   LoginInput,
+  WechatPhoneLoginInput,
 } from './models'
 
 import type { ApiClient } from '@/platform/http-client'
@@ -21,6 +22,7 @@ const LOGIN_PATH = '/customapi/enterpriseapi/login'
 const REFRESH_PATH = '/customapi/enterpriseapi/refresh'
 const GET_INFO_PATH = '/customapi/enterpriseapi/getinfo'
 const GET_ENTERPRISE_PATH = '/customapi/enterpriseapi/getenterprise'
+const WECHAT_PHONE_LOGIN_PATH = '/customapi/enterpriseapi/wechatphonelogin'
 
 interface TokenResponse {
   access_token: string
@@ -127,6 +129,8 @@ function mapAuthError(error: unknown, fallback: string): Error {
       return new Error('账号或密码错误')
     case 'invalid_request':
       return new Error('登录请求无效')
+    case 'wechat_phone_unavailable':
+      return new Error('微信手机号登录服务暂不可用，请稍后重试')
     case 'enterprise_not_found':
       return new Error('企业信息不存在')
     case 'invalid_token':
@@ -251,6 +255,22 @@ export function createHttpAuthRepository(options: {
       })
       const info = await getInfo(tokens.access_token)
       return createSession(tokens, lookup.creditcode, info, districtCode)
+    },
+
+    async wechatPhoneLogin(input: WechatPhoneLoginInput): Promise<AuthSession> {
+      const code = input.code.trim()
+      if (!code) {
+        throw new Error('微信手机号授权无效，请重新点击')
+      }
+
+      const districtCode = getActiveDistrictCode()
+      const tokens = await readTokens(
+        'POST',
+        WECHAT_PHONE_LOGIN_PATH,
+        { code },
+      )
+      const info = await getInfo(tokens.access_token)
+      return createSession(tokens, info.creditcode, info, districtCode)
     },
 
     async refresh(session: AuthSession): Promise<AuthSession> {

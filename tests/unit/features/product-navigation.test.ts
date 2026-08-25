@@ -9,6 +9,10 @@ describe('product navigation source contract', () => {
     const router = readFileSync('src/router/index.ts', 'utf8')
 
     expect(login).toContain('data-testid="login-submit"')
+    expect(login).toContain('data-testid="wechat-phone-login"')
+    expect(login).toContain('open-type="getPhoneNumber"')
+    expect(login).toContain('@getphonenumber="handleWechatPhoneNumber"')
+    expect(login).toContain('useWechatPhoneLoginMutation')
     expect(login).toContain('text="正在登录"')
     expect(login).toContain('placeholder="请输入法人手机号或统一社会信用代码"')
     expect(login).not.toContain('data-testid="login-district"')

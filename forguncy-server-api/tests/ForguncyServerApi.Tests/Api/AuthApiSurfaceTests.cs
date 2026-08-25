@@ -62,6 +62,7 @@ public sealed class AuthApiSurfaceTests
             Assert.Contains("ForguncyServerApi.Api.LoginRequestReader", exportedTypes);
             Assert.Contains("ForguncyServerApi.Api.RetryableAsyncCache`1", exportedTypes);
             Assert.Contains("ForguncyServerApi.Application.AuthService", exportedTypes);
+            Assert.Contains("ForguncyServerApi.Application.WechatPhoneLoginService", exportedTypes);
             Assert.Contains("ForguncyServerApi.Application.EnterpriseIdentity", exportedTypes);
             Assert.Contains("ForguncyServerApi.Application.EnterpriseService", exportedTypes);
             Assert.Contains("ForguncyServerApi.Application.LandDemandService", exportedTypes);
@@ -85,10 +86,11 @@ public sealed class AuthApiSurfaceTests
         {
             var declaredPublicMethods = type.GetMethods(
                 BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly);
-            Assert.Equal(6, declaredPublicMethods.Length);
+            Assert.Equal(7, declaredPublicMethods.Length);
 
             AssertPublicPostMethod(declaredPublicMethods, "GetEnterprise");
             AssertPublicPostMethod(declaredPublicMethods, "Login");
+            AssertPublicPostMethod(declaredPublicMethods, "WechatPhoneLogin");
             AssertPublicPostMethod(declaredPublicMethods, "Refresh");
             AssertPublicPostMethod(declaredPublicMethods, "SendCode");
             AssertPublicPostMethod(declaredPublicMethods, "VerifyCode");
@@ -100,7 +102,7 @@ public sealed class AuthApiSurfaceTests
     }
 
     [Fact]
-    public void README_documents_exactly_the_nine_formal_routes_without_legacy_auth_aliases()
+    public void README_documents_exactly_the_ten_formal_routes_without_legacy_auth_aliases()
     {
         var readme = File.ReadAllText(SourceFile("README.md"));
         var documentedRoutes = System.Text.RegularExpressions.Regex
@@ -116,6 +118,7 @@ public sealed class AuthApiSurfaceTests
             new[]
             {
                 "POST /customapi/enterpriseapi/login",
+                "POST /customapi/enterpriseapi/wechatphonelogin",
                 "POST /customapi/enterpriseapi/refresh",
                 "POST /customapi/enterpriseapi/getenterprise",
                 "GET /customapi/enterpriseapi/getinfo",
@@ -187,6 +190,9 @@ public sealed class AuthApiSurfaceTests
             Assert.Equal(typeof(Task<RefreshResult>), compositionRoot.GetMethod("RefreshAsync")!.ReturnType);
             Assert.Equal(typeof(Task<EnterpriseProfile?>), compositionRoot.GetMethod("GetInfoAsync")!.ReturnType);
             Assert.Equal(typeof(AuthService), compositionRoot.GetProperty("AuthService")!.PropertyType);
+            Assert.Equal(
+                typeof(WechatPhoneLoginService),
+                compositionRoot.GetProperty("WechatPhoneLoginService")!.PropertyType);
             Assert.Equal(typeof(EnterpriseService), compositionRoot.GetProperty("EnterpriseService")!.PropertyType);
             Assert.Equal(typeof(LandDemandService), compositionRoot.GetProperty("LandDemandService")!.PropertyType);
             Assert.Equal("ForguncyServerApi.Security.IJwtTokenService", compositionRoot.GetProperty("Tokens")!.PropertyType.FullName);
@@ -307,7 +313,9 @@ public sealed class AuthApiSurfaceTests
                     "FGC_JWT_SIGNING_KEY",
                     "FGC_JWT_ISSUER",
                     "FGC_JWT_EXPIRES_MINUTES",
-                    "FGC_JWT_REFRESH_EXPIRES_MINUTES"
+                    "FGC_JWT_REFRESH_EXPIRES_MINUTES",
+                    "WECHAT_MP_APP_ID",
+                    "WECHAT_MP_APP_SECRET"
                 },
                 fake.ReadItems);
             Assert.Empty(fake.Additions);
@@ -1078,7 +1086,11 @@ public sealed class AuthApiSurfaceTests
             landDemandService,
             tokens,
             new Func<SqlSugarClient>(() => throw new NotSupportedException("Test composition root does not create SqlSugar clients.")),
-            null!
+            null!,
+            new WechatPhoneLoginService(
+                new UnavailableWechatPhoneNumberClient(),
+                enterpriseService,
+                authService)
         });
     }
 

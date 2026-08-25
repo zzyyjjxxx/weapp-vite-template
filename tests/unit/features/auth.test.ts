@@ -5,7 +5,7 @@ import {
   configureAuthRepository,
   createMockAuthRepository,
 } from '@/features/auth/repository'
-import { login } from '@/features/auth/service'
+import { login, loginWithWechatPhone } from '@/features/auth/service'
 
 describe('mock auth repository', () => {
   afterEach(() => {
@@ -68,5 +68,34 @@ describe('mock auth repository', () => {
     configureAuthRepository(repository)
 
     await expect(login({ username: 'any', password: 'value' })).resolves.toEqual(session)
+  })
+
+  it('uses the configured repository through the WeChat phone login service', async () => {
+    const session: AuthSession = {
+      token: 'wechat-token',
+      expiresAt: 2_000,
+      enterprise: {
+        id: 'wechat-enterprise',
+        username: 'wechat-enterprise',
+        businessname: '微信企业',
+        creditcode: '91330200WECHAT001',
+        county: '鄞州区',
+        region: '首南街道',
+        contact: '',
+        office: '',
+        phone: '13800000000',
+      },
+    }
+    const repository: AuthRepository = {
+      login: async () => session,
+      wechatPhoneLogin: async (input) => {
+        expect(input).toEqual({ code: 'phone-code' })
+        return session
+      },
+    }
+
+    configureAuthRepository(repository)
+
+    await expect(loginWithWechatPhone({ code: 'phone-code' })).resolves.toEqual(session)
   })
 })

@@ -3474,3 +3474,28 @@ current worktree so the new `dist` output is loaded.
 | `pnpm exec vitest run --exclude tests/unit/components/land-demand-wizard.test.ts` | 0 | 42 个文件、194 个测试通过。 |
 | `pnpm test` | 1 | 43 个文件中 42 个通过、223 个测试通过；唯一失败仍是既有 Windows CRLF/LF 源码字符串断言，与本次 API 环境分流无关。 |
 | `git diff --check` | 0 | 无空白错误；仅有 Windows LF→CRLF 转换提示。 |
+
+## 微信手机号自动登录（2026-08-25，实际结果）
+
+- 登录页新增原生 `open-type="getPhoneNumber"` 按钮。小程序只提交微信回调中的一次性动态 `code`；服务端使用 Forguncy `config` 表中的 `WECHAT_MP_APP_ID`、`WECHAT_MP_APP_SECRET` 换取手机号，再精确匹配 `scale=1` 企业并签发既有 JWT 会话。密码登录仍保留为兜底路径，AppSecret 不进入小程序包。
+- 已兼容原生微信事件的 `{ detail: { code, errMsg } }` 包装层；Wevu 组件已解包和原生按钮未解包两种事件形态都能读取动态码。
+- 后端新增 `POST /customapi/enterpriseapi/wechatphonelogin`，无法获取微信配置时返回固定 `wechat_phone_unavailable`，动态码失效、手机号未匹配或企业账号关闭时返回 `invalid_credentials`；不记录动态码、手机号或 AppSecret。
+- 当前按区县部署的 API 路由需要将该认证接口部署在当前默认区县或统一认证网关；若直接部署到某个区县实例，该实例只能匹配自己的数据库。
+
+| 命令 / 检查 | 退出码 | 实际结果 |
+| --- | ---: | --- |
+| `pnpm exec vitest run tests/unit/features/auth.test.ts tests/unit/features/auth-http-repository.test.ts tests/unit/features/product-navigation.test.ts tests/unit/platform/event-detail.test.ts` | 0 | 4 个测试文件、15 个测试通过。 |
+| `pnpm test` | 0 | 43 个测试文件、228 个测试通过。 |
+| `pnpm typecheck` | 0 | 应用与 E2E TypeScript 类型检查通过。 |
+| `pnpm lint` | 0 | 产品 ESLint 零警告通过。 |
+| `pnpm stylelint` | 0 | 样式检查通过。 |
+| `pnpm build` | 0 | 微信小程序构建完成，主包 818 KB。 |
+| 生成登录页静态检查 | 0 | `dist/pages/login/index.wxml` 包含 `open-type="getPhoneNumber"`、`bindgetphonenumber` 和手机号登录按钮。 |
+| `pnpm analyze:budget` | 0 | 包体预算检查通过。 |
+| `dotnet restore .\tests\ForguncyServerApi.Tests\ForguncyServerApi.Tests.csproj --verbosity minimal` | 0 | 后端测试及主项目依赖还原成功。 |
+| `dotnet build .\tests\ForguncyServerApi.Tests\ForguncyServerApi.Tests.csproj --configuration Release --no-restore` | 0 | Forguncy 后端及测试程序集 Release 编译通过，0 警告、0 错误。 |
+| `dotnet test .\tests\ForguncyServerApi.Tests\ForguncyServerApi.Tests.csproj --configuration Release --no-build --no-restore --blame-hang-timeout 30s` | 0 | 后端 xUnit 256/256 通过。 |
+| `pnpm verify:generated-runtime` | 1 | 既有 `dist/weapp-vendors/wevu-watch.js` 包含 `wx.getSystemInfoSync`，触发仓库脚本的禁止正则断言；不是本次手机号登录代码生成的调用。 |
+| `git diff --check` | 0 | 无空白错误；仅有 Windows 工作区 LF→CRLF 转换提示。 |
+
+本轮没有执行微信开发者工具、真实微信授权、真实 HTTP/短信或真机验收；构建和静态测试不能替代真实 `getPhoneNumber` 回调、微信 AppID 配置、合法域名和后端数据库匹配验证。

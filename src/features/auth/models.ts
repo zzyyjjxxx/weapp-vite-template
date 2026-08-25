@@ -5,6 +5,10 @@ export interface LoginInput {
   password: string
 }
 
+export interface WechatPhoneLoginInput {
+  code: string
+}
+
 export interface EnterpriseLookupInput {
   keyword: string
 }
@@ -46,6 +50,7 @@ export interface AuthSession {
 
 export interface AuthRepository {
   login: (input: LoginInput) => Promise<AuthSession>
+  wechatPhoneLogin?: (input: WechatPhoneLoginInput) => Promise<AuthSession>
   findEnterprise?: (input: EnterpriseLookupInput) => Promise<EnterpriseLookupResult>
   refresh?: (session: AuthSession) => Promise<AuthSession>
   getInfo?: (token: string) => Promise<EnterpriseInfo>

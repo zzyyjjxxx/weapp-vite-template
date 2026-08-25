@@ -4,8 +4,8 @@ import type { LoginInput } from '@/features/auth/models'
 import { computed, onLoad, onShow, ref } from 'wevu'
 import AppIcon from '@/components/ui/app-icon/index.vue'
 import PageTransitionLoading from '@/components/ui/page-transition-loading/index.vue'
-import { useLoginMutation } from '@/features/auth/queries'
-import { readStringDetail } from '@/platform/event-detail'
+import { useLoginMutation, useWechatPhoneLoginMutation } from '@/features/auth/queries'
+import { readStringDetail, readWechatPhoneCodeDetail } from '@/platform/event-detail'
 import { usePageTransitionLoading } from '@/platform/page-transition'
 import { replaceUrl } from '@/router/navigation'
 import { parseReturnTo } from '@/router/query'
@@ -24,9 +24,19 @@ const returnTo = ref('/pages/home/index')
 const redirecting = ref(false)
 const auth = useAuthStore()
 const loginMutation = useLoginMutation()
-const isPending = loginMutation.isPending
+const wechatPhoneLoginMutation = useWechatPhoneLoginMutation()
+const isPending = computed(() => (
+  loginMutation.isPending.value || wechatPhoneLoginMutation.isPending.value
+))
 const { pending: transitioning, run: runTransition } = usePageTransitionLoading()
-const errorMessage = computed(() => formError.value || loginMutation.error.value?.message || '')
+const phoneLoginError = ref('')
+const errorMessage = computed(() => (
+  formError.value
+  || phoneLoginError.value
+  || loginMutation.error.value?.message
+  || wechatPhoneLoginMutation.error.value?.message
+  || ''
+))
 
 async function redirectIfAuthenticated(): Promise<void> {
   if (redirecting.value || isPending.value || !auth.ensureActiveSession()) {
@@ -54,11 +64,13 @@ onShow(() => {
 function updateUsername(detail: unknown): void {
   username.value = readStringDetail(detail)
   usernameError.value = ''
+  phoneLoginError.value = ''
 }
 
 function updatePassword(detail: unknown): void {
   password.value = readStringDetail(detail)
   passwordError.value = ''
+  phoneLoginError.value = ''
 }
 
 function validate(input: LoginInput): boolean {
@@ -73,6 +85,7 @@ function buildFreshLoginUrl(url: string): string {
 
 async function submit(): Promise<void> {
   formError.value = ''
+  phoneLoginError.value = ''
   const input: LoginInput = {
     username: username.value.trim(),
     password: password.value,
@@ -84,6 +97,30 @@ async function submit(): Promise<void> {
   try {
     await runTransition(async () => {
       await loginMutation.mutateAsync(input)
+      await replaceUrl(buildFreshLoginUrl(returnTo.value))
+    })
+  }
+  catch {
+    // The mutation result exposes the sanitized API error to the template.
+  }
+}
+
+async function handleWechatPhoneNumber(detail: unknown): Promise<void> {
+  if (isPending.value || transitioning.value) {
+    return
+  }
+
+  formError.value = ''
+  phoneLoginError.value = ''
+  const phoneLogin = readWechatPhoneCodeDetail(detail)
+  if (phoneLogin.error) {
+    phoneLoginError.value = phoneLogin.error
+    return
+  }
+
+  try {
+    await runTransition(async () => {
+      await wechatPhoneLoginMutation.mutateAsync({ code: phoneLogin.code })
       await replaceUrl(buildFreshLoginUrl(returnTo.value))
     })
   }
@@ -168,6 +205,23 @@ async function submit(): Promise<void> {
       >
         登录并进入填报
       </t-button>
+
+      <view class="login__divider" aria-hidden="true">
+        <view class="login__divider-line" />
+        <text class="login__divider-label">或</text>
+        <view class="login__divider-line" />
+      </view>
+
+      <button
+        data-testid="wechat-phone-login"
+        class="login__wechat-button"
+        open-type="getPhoneNumber"
+        :disabled="isPending || transitioning"
+        @getphonenumber="handleWechatPhoneNumber"
+      >
+        <text class="login__wechat-button-label">微信手机号一键登录</text>
+      </button>
+      <text class="login__phone-hint">授权微信绑定手机号后自动匹配企业账号</text>
     </view>
 
     <PageTransitionLoading :visible="transitioning" text="正在登录" />
@@ -336,6 +390,57 @@ async function submit(): Promise<void> {
   overflow: hidden;
   border-radius: $radius-md;
   box-shadow: $shadow-button;
+}
+
+.login__divider {
+  display: flex;
+  gap: $space-2;
+  align-items: center;
+  margin: $space-4 0 $space-3;
+}
+
+.login__divider-line {
+  flex: 1;
+  height: 1rpx;
+  background: $color-border-soft;
+}
+
+.login__divider-label {
+  font-size: 24rpx;
+  color: $color-text-placeholder;
+}
+
+.login__wechat-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 88rpx;
+  padding: 0 $space-3;
+  font-size: 30rpx;
+  font-weight: 600;
+  line-height: 1.4;
+  color: $color-primary-dark;
+  background: $color-primary-soft;
+  border: 1rpx solid rgb(88 137 232 / 35%);
+  border-radius: $radius-md;
+}
+
+.login__wechat-button[disabled] {
+  opacity: 0.55;
+}
+
+.login__wechat-button-label {
+  display: block;
+}
+
+.login__phone-hint {
+  display: block;
+  margin-top: $space-2;
+  font-size: 22rpx;
+  line-height: 1.5;
+  color: $color-text-placeholder;
+  text-align: center;
 }
 
 .login__input-prefix {

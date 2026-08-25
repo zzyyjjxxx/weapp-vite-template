@@ -64,10 +64,22 @@ public sealed class AuthService
             return InvalidCredentials();
         }
 
-        return new LoginResult(
-            LoginStatus.Success,
-            CreateTokenPair(user),
-            new AuthUser { Id = user.Id, Username = user.Username });
+        return CreateSuccessResult(user);
+    }
+
+    internal async Task<LoginResult> LoginByVerifiedCreditCodeAsync(
+        string creditCode,
+        CancellationToken cancellationToken)
+    {
+        if (string.IsNullOrWhiteSpace(creditCode))
+        {
+            return InvalidRequest();
+        }
+
+        var user = await users.FindByUsernameAsync(creditCode.Trim(), cancellationToken);
+        return user is not null && user.IsOpen == 1
+            ? CreateSuccessResult(user)
+            : InvalidCredentials();
     }
 
     public Task<RefreshResult> RefreshAsync(string refreshToken, CancellationToken cancellationToken)
@@ -101,6 +113,12 @@ public sealed class AuthService
     private static RefreshResult InvalidRefreshRequest() => new(RefreshStatus.InvalidRequest, null);
 
     private static RefreshResult InvalidRefreshToken() => new(RefreshStatus.InvalidToken, null);
+
+    private LoginResult CreateSuccessResult(AuthUser user) =>
+        new(
+            LoginStatus.Success,
+            CreateTokenPair(user),
+            new AuthUser { Id = user.Id, Username = user.Username });
 
     private bool TryCreateRefreshUser(ClaimsPrincipal principal, out AuthUser? user)
     {

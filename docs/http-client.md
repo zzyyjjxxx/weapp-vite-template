@@ -11,9 +11,15 @@
 本地步骤草稿是明确的例外，由 LandDemand Store 直接调用 Repository，不经过 Service 或 Query。
 单元测试仍可注入 Mock Repository。
 
+微信手机号一键登录由用户点击 `open-type="getPhoneNumber"` 按钮触发。小程序只把
+`event.detail.code` 发送给后端，后端再向微信换取并校验手机号；AppID/AppSecret 不进入小程序包。
+由于当前部署按区县使用 API 前缀，手机号登录接口必须部署在当前默认区县或统一认证网关，并由后端
+完成手机号到 `scale=1` 企业的匹配；不能在客户端自行读取、拼接或伪造手机号。
+
 ## 接口边界
 
 - `AuthRepository.login(input)`：先调用企业查询接口确定区县和统一社会信用代码，再调用登录接口，最后用 access token 调用 `getinfo` 组装企业会话。
+- `AuthRepository.wechatPhoneLogin(input)`：提交微信手机号动态 `code` 到后端手机号登录接口，后端完成微信换取、企业匹配和 token 签发；成功后同样调用 `getinfo` 组装企业会话。
 - `AuthRepository.findEnterprise(input)`：并行查询所有区县的企业查询接口，仅接受后端返回的
   `scale=1` 企业，并把命中的区县写入当前路由上下文。
 - `AuthRepository.refresh(session)`：使用 refresh token 调用刷新接口，再重新读取企业信息。
@@ -30,6 +36,7 @@
 | --- | --- | --- |
 | POST | `/customapi/enterpriseapi/getenterprise` | Enterprise lookup by phone/credit code |
 | POST | `/customapi/enterpriseapi/login` | Auth login |
+| POST | `/customapi/enterpriseapi/wechatphonelogin` | WeChat phone login by dynamic code |
 | POST | `/customapi/enterpriseapi/refresh` | Auth refresh |
 | GET | `/customapi/enterpriseapi/getinfo` | Auth getInfo |
 | POST | `/customapi/enterpriseapi/sendcode` | Local Mock for now |

@@ -106,6 +106,55 @@ public class EnterpriseApi : ForguncyApi
     }
 
     [Post]
+    public async Task WechatPhoneLogin()
+    {
+        var cancellationToken = Context.RequestAborted;
+        try
+        {
+            WechatPhoneLoginRequest request;
+            try
+            {
+                request = await WechatPhoneLoginRequestReader.ReadAsync(
+                    Context.Request,
+                    cancellationToken);
+            }
+            catch (WechatPhoneLoginRequestFormatException)
+            {
+                await ApiResponseWriter.WriteJsonAsync(
+                    Context.Response,
+                    400,
+                    new ErrorResponse("invalid_request"),
+                    cancellationToken);
+                return;
+            }
+
+            var enterprise = await GetEnterpriseAsync(cancellationToken);
+            var result = await enterprise.WechatPhoneLoginAsync(
+                request.Code,
+                cancellationToken);
+            var response = CreateWechatPhoneLoginResponse(result);
+            await ApiResponseWriter.WriteJsonAsync(
+                Context.Response,
+                response.StatusCode,
+                response.Payload,
+                cancellationToken);
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            throw;
+        }
+        catch (Exception exception)
+        {
+            RecordUnexpectedWechatPhoneLoginFailure(Context.RequestServices, exception);
+            await ApiResponseWriter.WriteJsonAsync(
+                Context.Response,
+                500,
+                ApiErrorDiagnostics.CreateServerError(Context.Request, "enterprise.wechat_phone_login", exception),
+                cancellationToken);
+        }
+    }
+
+    [Post]
     public async Task Refresh()
     {
         var cancellationToken = Context.RequestAborted;
@@ -397,6 +446,11 @@ public class EnterpriseApi : ForguncyApi
     private static void RecordUnexpectedLoginFailure(IServiceProvider? services, Exception exception) =>
         EnterpriseDiagnostics.RecordLogin(services, exception);
 
+    private static void RecordUnexpectedWechatPhoneLoginFailure(
+        IServiceProvider? services,
+        Exception exception) =>
+        EnterpriseDiagnostics.RecordWechatPhoneLogin(services, exception);
+
     private static void RecordUnexpectedLookupFailure(IServiceProvider? services, Exception exception) =>
         EnterpriseDiagnostics.RecordLookup(services, exception);
 
@@ -485,6 +539,23 @@ public class EnterpriseApi : ForguncyApi
             LoginStatus.InvalidRequest => new ApiResponse(400, new ErrorResponse("invalid_request")),
             LoginStatus.InvalidCredentials => new ApiResponse(401, new ErrorResponse("invalid_credentials")),
             _ => throw new InvalidOperationException("The login result status is not supported.")
+        };
+    }
+
+    private static ApiResponse CreateWechatPhoneLoginResponse(WechatPhoneLoginResult result)
+    {
+        if (result is null)
+        {
+            throw new ArgumentNullException(nameof(result));
+        }
+
+        return result.Status switch
+        {
+            WechatPhoneLoginStatus.Success => new ApiResponse(200, CreateTokenResponse(result.Tokens!)),
+            WechatPhoneLoginStatus.InvalidRequest => new ApiResponse(400, new ErrorResponse("invalid_request")),
+            WechatPhoneLoginStatus.InvalidCredentials => new ApiResponse(401, new ErrorResponse("invalid_credentials")),
+            WechatPhoneLoginStatus.Unavailable => new ApiResponse(503, new ErrorResponse("wechat_phone_unavailable")),
+            _ => throw new InvalidOperationException("The WeChat phone login result status is not supported.")
         };
     }
 

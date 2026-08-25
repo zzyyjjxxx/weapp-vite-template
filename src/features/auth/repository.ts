@@ -3,6 +3,7 @@ import type {
   AuthSession,
   EnterpriseProfile,
   LoginInput,
+  WechatPhoneLoginInput,
 } from './models'
 
 import { getActiveDistrictCode } from '@/platform/api-config'
@@ -26,6 +27,7 @@ const DEMO_ENTERPRISE: EnterpriseProfile = {
 
 const SESSION_DURATION_MS = 8 * 60 * 60 * 1_000
 const REFRESH_DURATION_MS = 7 * 24 * 60 * 60 * 1_000
+const MOCK_WECHAT_PHONE_CODE = 'mock-phone-code'
 
 let configuredRepository: AuthRepository | undefined
 
@@ -58,6 +60,24 @@ export function createMockAuthRepository(options: {
         || input.password !== DEMO_CREDENTIALS.password
       ) {
         throw new Error('账号或密码错误')
+      }
+
+      return cloneSession({
+        token: 'mock-demo-session-token',
+        refreshToken: 'mock-demo-refresh-token',
+        tokenType: 'Bearer',
+        expiresAt: now() + SESSION_DURATION_MS,
+        refreshExpiresAt: now() + REFRESH_DURATION_MS,
+        districtCode: getActiveDistrictCode(),
+        enterprise: DEMO_ENTERPRISE,
+      })
+    },
+
+    async wechatPhoneLogin(input: WechatPhoneLoginInput): Promise<AuthSession> {
+      await wait(delayMs)
+
+      if (input.code !== MOCK_WECHAT_PHONE_CODE) {
+        throw new Error('微信手机号授权无效')
       }
 
       return cloneSession({

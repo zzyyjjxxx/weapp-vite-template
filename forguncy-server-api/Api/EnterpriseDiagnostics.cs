@@ -6,6 +6,7 @@ namespace ForguncyServerApi.Api;
 public static class EnterpriseDiagnostics
 {
     private static readonly EventId UnexpectedLoginEvent = new(1101, "EnterpriseLoginUnexpectedFailure");
+    private static readonly EventId UnexpectedWechatPhoneLoginEvent = new(1107, "EnterpriseWechatPhoneLoginUnexpectedFailure");
     private static readonly EventId UnexpectedLookupEvent = new(1106, "EnterpriseLookupUnexpectedFailure");
     private static readonly EventId UnexpectedRefreshEvent = new(1102, "EnterpriseRefreshUnexpectedFailure");
     private static readonly EventId UnexpectedGetInfoEvent = new(1103, "EnterpriseGetInfoUnexpectedFailure");
@@ -14,6 +15,9 @@ public static class EnterpriseDiagnostics
 
     public static void RecordLogin(IServiceProvider? services, Exception exception) =>
         Record(services, exception, UnexpectedLoginEvent, "enterprise.login");
+
+    public static void RecordWechatPhoneLogin(IServiceProvider? services, Exception exception) =>
+        Record(services, exception, UnexpectedWechatPhoneLoginEvent, "enterprise.wechat_phone_login");
 
     public static void RecordLookup(IServiceProvider? services, Exception exception) =>
         Record(services, exception, UnexpectedLookupEvent, "enterprise.lookup");

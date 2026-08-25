@@ -422,7 +422,11 @@ public sealed class LandDemandApiSurfaceTests
             landDemandService,
             tokens,
             new Func<SqlSugarClient>(() => throw new NotSupportedException("Tests do not create SqlSugar clients.")),
-            null!
+            null!,
+            new WechatPhoneLoginService(
+                new UnavailableWechatPhoneNumberClient(),
+                enterpriseService,
+                authService)
         });
     }
 

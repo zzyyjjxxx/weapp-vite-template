@@ -25,6 +25,11 @@
 
 页面和组件不得直接访问 Storage、Mock Repository、`fetch`、`wx.request` 或原始导航 API。服务端状态由 Query Core 负责，认证和正在编辑的小型客户端状态由 Wevu Store 负责；已持久化的用地需求记录不能复制进 Store 形成第二份真相。
 
+手机号自动登录遵循同一分层：登录页接收微信 `getPhoneNumber` 事件中的动态 `code`，
+调用 Auth Mutation/Service/Repository；后端负责调用微信手机号接口、精确匹配
+`m_preliminary_list.telephone` 的 `scale=1` 企业并签发现有 token。客户端不接触微信
+AppSecret，也不把事件中的 code 当作已登录状态。
+
 企业名称、信用代码、区县和乡镇属于认证身份边界：基本信息组件只读，Store 在恢复本地草稿和接收局部补丁后都重新写入当前认证企业值，更新 Payload 的查询键始终取当前表单中已受保护的信用代码。详情 Query 将 TanStack Query 提供的 `AbortSignal` 传到 Service，Service 在 Repository 调用前后检查取消状态。
 
 ## 五步与状态

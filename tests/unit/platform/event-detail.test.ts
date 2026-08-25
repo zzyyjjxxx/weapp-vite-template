@@ -6,6 +6,7 @@ import {
   readPickerValueDetail,
   readStringArrayDetail,
   readStringDetail,
+  readWechatPhoneCodeDetail,
 } from '@/platform/event-detail'
 
 describe('Wevu event detail helpers', () => {
@@ -25,5 +26,24 @@ describe('Wevu event detail helpers', () => {
   it('accepts an already-unwrapped child component patch', () => {
     expect(readPatchDetail({ area: '30' })).toEqual({ area: '30' })
     expect(readPatchDetail(null)).toEqual({})
+  })
+
+  it('reads the WeChat phone code and normalizes authorization failures', () => {
+    expect(readWechatPhoneCodeDetail({ code: ' phone-code ' })).toEqual({
+      code: 'phone-code',
+      error: '',
+    })
+    expect(readWechatPhoneCodeDetail({ detail: { code: 'phone-code' } })).toEqual({
+      code: 'phone-code',
+      error: '',
+    })
+    expect(readWechatPhoneCodeDetail({ errMsg: 'getPhoneNumber:fail user deny' })).toEqual({
+      code: '',
+      error: '需要授权微信手机号后才能登录',
+    })
+    expect(readWechatPhoneCodeDetail({})).toEqual({
+      code: '',
+      error: '未获取到微信手机号授权，请重新点击',
+    })
   })
 })

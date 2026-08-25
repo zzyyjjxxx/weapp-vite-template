@@ -172,4 +172,39 @@ describe('HTTP auth repository', () => {
       options: { token: 'new-access-token' },
     })
   })
+
+  it('exchanges the WeChat phone code for tokens and then loads enterprise info', async () => {
+    const { client, calls } = createClient([
+      {
+        access_token: 'wechat-access-token',
+        refresh_token: 'wechat-refresh-token',
+        expires_in: 60,
+        refresh_expires_in: 600,
+      },
+      {
+        businessname: '微信企业',
+        creditcode: '91330200WECHAT001',
+        county: 'County',
+        region: 'Town',
+        phone: '13800000000',
+      },
+    ])
+    const repository = createHttpAuthRepository({ client, now: () => 3_000 })
+
+    const session = await repository.wechatPhoneLogin?.({ code: 'phone-code' })
+
+    expect(session?.enterprise.creditcode).toBe('91330200WECHAT001')
+    expect(calls).toEqual([
+      {
+        method: 'POST',
+        path: '/customapi/enterpriseapi/wechatphonelogin',
+        options: { body: { code: 'phone-code' } },
+      },
+      {
+        method: 'GET',
+        path: '/customapi/enterpriseapi/getinfo',
+        options: { token: 'wechat-access-token' },
+      },
+    ])
+  })
 })
