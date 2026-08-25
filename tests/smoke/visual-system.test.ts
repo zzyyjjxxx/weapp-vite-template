@@ -8,7 +8,7 @@ describe('land-demand visual system', () => {
 
     expect(source).toContain('/assets/land-planning-hero.png')
     expect(source).toContain('企业用地需求在线填报服务')
-    expect(source).toContain('placeholder="请输入统一社会信用代码"')
+    expect(source).toContain('placeholder="请输入法人手机号或统一社会信用代码"')
     expect(source).not.toContain('demo / demo123')
     expect(source).not.toContain('立即注册')
     expect(source).not.toContain('忘记密码')

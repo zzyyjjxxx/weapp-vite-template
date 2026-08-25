@@ -85,8 +85,9 @@ public sealed class AuthApiSurfaceTests
         {
             var declaredPublicMethods = type.GetMethods(
                 BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly);
-            Assert.Equal(5, declaredPublicMethods.Length);
+            Assert.Equal(6, declaredPublicMethods.Length);
 
+            AssertPublicPostMethod(declaredPublicMethods, "GetEnterprise");
             AssertPublicPostMethod(declaredPublicMethods, "Login");
             AssertPublicPostMethod(declaredPublicMethods, "Refresh");
             AssertPublicPostMethod(declaredPublicMethods, "SendCode");
@@ -99,7 +100,7 @@ public sealed class AuthApiSurfaceTests
     }
 
     [Fact]
-    public void README_documents_exactly_the_eight_formal_routes_without_legacy_auth_aliases()
+    public void README_documents_exactly_the_nine_formal_routes_without_legacy_auth_aliases()
     {
         var readme = File.ReadAllText(SourceFile("README.md"));
         var documentedRoutes = System.Text.RegularExpressions.Regex
@@ -116,6 +117,7 @@ public sealed class AuthApiSurfaceTests
             {
                 "POST /customapi/enterpriseapi/login",
                 "POST /customapi/enterpriseapi/refresh",
+                "POST /customapi/enterpriseapi/getenterprise",
                 "GET /customapi/enterpriseapi/getinfo",
                 "POST /customapi/enterpriseapi/sendcode",
                 "POST /customapi/enterpriseapi/verifycode",
@@ -1270,6 +1272,11 @@ public sealed class AuthApiSurfaceTests
         {
             this.getProfileAsync = getProfileAsync;
         }
+
+        public Task<IReadOnlyList<EnterpriseProfile>> FindByLookupAsync(
+            string keyword,
+            CancellationToken cancellationToken) =>
+            Task.FromResult<IReadOnlyList<EnterpriseProfile>>(Array.Empty<EnterpriseProfile>());
 
         public Task<EnterpriseProfile?> FindByCreditCodeAsync(string creditCode, CancellationToken cancellationToken)
         {

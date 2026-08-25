@@ -5,6 +5,8 @@ import type {
   LoginInput,
 } from './models'
 
+import { getActiveDistrictCode } from '@/platform/api-config'
+
 const DEMO_CREDENTIALS = {
   username: 'demo',
   password: 'demo123',
@@ -64,6 +66,7 @@ export function createMockAuthRepository(options: {
         tokenType: 'Bearer',
         expiresAt: now() + SESSION_DURATION_MS,
         refreshExpiresAt: now() + REFRESH_DURATION_MS,
+        districtCode: getActiveDistrictCode(),
         enterprise: DEMO_ENTERPRISE,
       })
     },
@@ -76,6 +79,7 @@ export function createMockAuthRepository(options: {
 
       return cloneSession({
         ...session,
+        districtCode: session.districtCode ?? getActiveDistrictCode(),
         token: 'mock-demo-session-token',
         expiresAt: now() + SESSION_DURATION_MS,
         refreshExpiresAt: now() + REFRESH_DURATION_MS,

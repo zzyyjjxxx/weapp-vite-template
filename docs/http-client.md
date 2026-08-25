@@ -1,14 +1,21 @@
 # 用地需求 HTTP Client 与 Repository
 
-应用运行时在 `src/app.vue` 配置真实 HTTP Repository，默认请求基地址为正式环境
-`http://183.134.232.143:8082/components/nx/yz/`。验证码暂时仍由本地 Mock Repository
+应用运行时在 `src/app.vue` 配置真实 HTTP Repository。登录前，认证 Repository 会把
+法人手机号或统一社会信用代码作为 `keyword`，并行请求 12 个区县各自的
+`POST /customapi/enterpriseapi/getenterprise`；每个区县接口只查询自己连接的
+`m_preliminary_list`，返回 `scale=1` 企业的接口就是命中的区县。HTTP Client 随后把该区县对应的前缀应用到登录、企业信息、刷新登录状态
+和全部用地需求请求；区县代码和会话一起保存，冷启动恢复会继续使用原区县。本地
+`pnpm dev` 使用 `http://localhost:17163/`（本地不拼接区县前缀）；体验版和测试版构建使用
+原来的 `http://183.134.232.143:8082/components/nx/{district}/`。验证码暂时仍由本地 Mock Repository
 处理，步骤草稿也继续使用微信小程序 Storage；这两项是本地客户端能力，不调用正式短信或接口。
 本地步骤草稿是明确的例外，由 LandDemand Store 直接调用 Repository，不经过 Service 或 Query。
 单元测试仍可注入 Mock Repository。
 
 ## 接口边界
 
-- `AuthRepository.login(input)`：调用登录接口，再用 access token 调用 `getinfo` 组装企业会话。
+- `AuthRepository.login(input)`：先调用企业查询接口确定区县和统一社会信用代码，再调用登录接口，最后用 access token 调用 `getinfo` 组装企业会话。
+- `AuthRepository.findEnterprise(input)`：并行查询所有区县的企业查询接口，仅接受后端返回的
+  `scale=1` 企业，并把命中的区县写入当前路由上下文。
 - `AuthRepository.refresh(session)`：使用 refresh token 调用刷新接口，再重新读取企业信息。
 - `AuthRepository.getInfo(token)`：读取当前 access token 对应的企业基础信息。
 - `LandDemandRepository.get/save/update`：调用用地需求查询、新增和修改接口；查询接口返回 `404 land_demand_not_found` 时映射为空记录。
@@ -21,6 +28,7 @@
 
 | Method | Path | Adapter |
 | --- | --- | --- |
+| POST | `/customapi/enterpriseapi/getenterprise` | Enterprise lookup by phone/credit code |
 | POST | `/customapi/enterpriseapi/login` | Auth login |
 | POST | `/customapi/enterpriseapi/refresh` | Auth refresh |
 | GET | `/customapi/enterpriseapi/getinfo` | Auth getInfo |
@@ -61,8 +69,9 @@ phone numbers, tokens, or complete form payloads.
 4. 由后端生成 `updatetime/updateuser`；每次新增、暂存、修改或提交都会更新 `updatetime`，并以 Excel/OLE Automation 日期序列字符串保存到 `landusedemand_info.updatetime`；适配器读取后转换为前端可展示的日期时间。服务端验证码接入前，验证码挑战和校验留在本地 Mock。
 5. 写接口成功后重新读取 `getlanddemand` 的正式记录，不依赖部署版本可能返回的空 body 或成功标记；同时保持 Query 键、私有缓存清理和新增后切换修改语义。
 
-当前默认基地址由 `src/platform/api-config.ts` 统一维护；如果后续需要切换到其他环境，只修改该配置，
-不要改动页面、Service、Query 或 Repository 中的相对路由。正式环境还需要在微信开发者工具/小程序后台
+当前基地址由 `src/platform/api-config.ts` 按 Vite 模式统一维护：`development` 使用
+`http://localhost:17163` 且不拼接区县前缀，其他构建模式使用原来的 IP 并拼接区县前缀。区县路由由同一配置导出，页面和 Repository
+只使用相对路由，不要在业务层拼接区县地址。正式环境还需要在微信开发者工具/小程序后台
 配置可用的 request 合法域名，并确认网络策略允许当前接口地址。
 ## Storage 失败语义
 

@@ -147,7 +147,7 @@ describe('land demand wizard component contract', () => {
 
   it('saves before returning to the workbench and passes a success notice', () => {
     const source = readFileSync('src/pages/land-demand/index.vue', 'utf8')
-    const home = readFileSync('src/pages/home/index.vue', 'utf8')
+    const home = readFileSync('src/pages/home/index.vue', 'utf8').replace(/\r\n/g, '\n')
 
     expect(source).toContain('data-testid="land-demand-back-home"')
     expect(source).toContain('@tap="handleReturnToHome"')
@@ -288,7 +288,7 @@ describe('land demand wizard component contract', () => {
     const progress = readFileSync(`${componentRoot}/wizard-progress.vue`, 'utf8')
     const actions = readFileSync(`${componentRoot}/wizard-actions.vue`, 'utf8')
     const page = readFileSync('src/pages/land-demand/index.vue', 'utf8')
-    const home = readFileSync('src/pages/home/index.vue', 'utf8')
+    const home = readFileSync('src/pages/home/index.vue', 'utf8').replace(/\r\n/g, '\n')
     const success = readFileSync('src/pages/land-demand/success.vue', 'utf8')
 
     expect(progress).not.toContain('<scroll-view')

@@ -12,6 +12,23 @@ public sealed class EnterpriseRepository : IEnterpriseRepository
         _clientFactory = clientFactory ?? throw new ArgumentNullException(nameof(clientFactory));
     }
 
+    public async Task<IReadOnlyList<EnterpriseProfile>> FindByLookupAsync(
+        string keyword,
+        CancellationToken cancellationToken)
+    {
+        if (keyword is null)
+        {
+            throw new ArgumentNullException(nameof(keyword));
+        }
+
+        cancellationToken.ThrowIfCancellationRequested();
+        using var client = _clientFactory();
+        var normalizedKeyword = keyword.Trim();
+        var rows = await BuildLookupByKeywordQuery(client, normalizedKeyword).ToListAsync();
+        cancellationToken.ThrowIfCancellationRequested();
+        return rows.Select(MapProfile).ToArray();
+    }
+
     public async Task<EnterpriseProfile?> FindByCreditCodeAsync(string creditCode, CancellationToken cancellationToken)
     {
         if (creditCode is null)
@@ -25,17 +42,14 @@ public sealed class EnterpriseRepository : IEnterpriseRepository
         var row = await BuildLookupQuery(client, normalizedCreditCode)
             .SingleAsync();
         cancellationToken.ThrowIfCancellationRequested();
-        return row is null
-            ? null
-            : new EnterpriseProfile
-            {
-                UserId = row.UserId,
-                CreditCode = row.CreditCode,
-                BusinessName = row.BusinessName,
-                CountyName = row.CountyName,
-                Region = row.Region,
-                Phone = await ReadPhoneAsync(client, normalizedCreditCode, cancellationToken)
-            };
+        if (row is null)
+        {
+            return null;
+        }
+
+        var profile = MapProfile(row);
+        profile.Phone = await ReadPhoneAsync(client, normalizedCreditCode, cancellationToken);
+        return profile;
     }
 
     private static async Task<string> ReadPhoneAsync(
@@ -58,13 +72,31 @@ public sealed class EnterpriseRepository : IEnterpriseRepository
     private static ISugarQueryable<EnterpriseLookupRow> BuildLookupQuery(SqlSugarClient client, string creditCode) =>
         client.Queryable<EnterpriseRow>()
             .InnerJoin<RegionRow>((enterprise, region) => enterprise.CountyId == region.Id)
-            .Where((enterprise, region) => enterprise.CreditCode == creditCode)
+            .Where((enterprise, region) => enterprise.CreditCode == creditCode && enterprise.Scale == 1)
             .Select((enterprise, region) => new EnterpriseLookupRow
             {
                 UserId = enterprise.Id,
                 CreditCode = enterprise.CreditCode,
                 BusinessName = enterprise.BusinessName,
                 CountyName = region.Name,
+                Region = enterprise.Region
+            });
+
+    private static ISugarQueryable<EnterpriseLookupRow> BuildLookupByKeywordQuery(
+        SqlSugarClient client,
+        string keyword) =>
+        client.Queryable<EnterpriseRow>()
+            .Where(enterprise =>
+                enterprise.Scale == 1
+                && (
+                    enterprise.Telephone == keyword
+                    || enterprise.CreditCode == keyword))
+            .Select(enterprise => new EnterpriseLookupRow
+            {
+                UserId = enterprise.Id,
+                CreditCode = enterprise.CreditCode,
+                BusinessName = enterprise.BusinessName,
+                CountyName = enterprise.CountyId,
                 Region = enterprise.Region
             });
 
@@ -85,6 +117,12 @@ public sealed class EnterpriseRepository : IEnterpriseRepository
 
         [SugarColumn(ColumnName = "region")]
         public string Region { get; set; } = string.Empty;
+
+        [SugarColumn(ColumnName = "telephone")]
+        public string Telephone { get; set; } = string.Empty;
+
+        [SugarColumn(ColumnName = "scale")]
+        public int Scale { get; set; }
     }
 
     [SugarTable("yj_regioninfo")]
@@ -109,4 +147,13 @@ public sealed class EnterpriseRepository : IEnterpriseRepository
 
         public string Region { get; set; } = string.Empty;
     }
+
+    private static EnterpriseProfile MapProfile(EnterpriseLookupRow row) => new()
+    {
+        UserId = row.UserId,
+        CreditCode = row.CreditCode,
+        BusinessName = row.BusinessName,
+        CountyName = row.CountyName,
+        Region = row.Region
+    };
 }

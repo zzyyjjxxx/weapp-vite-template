@@ -59,6 +59,8 @@ public sealed class SqlSugarPersistenceTests
         AssertNestedColumn(enterpriseRow, "CreditCode", "creditCode");
         AssertNestedColumn(enterpriseRow, "CountyId", "county");
         AssertNestedColumn(enterpriseRow, "Region", "region");
+        AssertNestedColumn(enterpriseRow, "Telephone", "telephone");
+        AssertNestedColumn(enterpriseRow, "Scale", "scale");
     }
 
     [Fact]
@@ -76,7 +78,7 @@ public sealed class SqlSugarPersistenceTests
     }
 
     [Fact]
-    public void Enterprise_query_joins_regioninfo_by_county_and_filters_by_creditCode()
+    public void Enterprise_query_joins_regioninfo_by_county_and_filters_by_creditCode_and_scale()
     {
         using var client = AuthSqlSugarClientFactory.Create("Server=localhost;Database=synthetic;User=root;Password=synthetic;");
 
@@ -96,8 +98,34 @@ public sealed class SqlSugarPersistenceTests
         Assert.Contains("m_preliminary_list", sql, StringComparison.OrdinalIgnoreCase);
         Assert.Contains("yj_regioninfo", sql, StringComparison.OrdinalIgnoreCase);
         Assert.Contains("creditCode", sql, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("scale", sql, StringComparison.OrdinalIgnoreCase);
         Assert.Contains("enterprise`.`county` = `region`.`id", sql, StringComparison.OrdinalIgnoreCase);
         Assert.Contains("enterprise`.`id` AS `UserId", sql, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public void Enterprise_keyword_query_matches_phone_or_creditCode_and_scale()
+    {
+        using var client = AuthSqlSugarClientFactory.Create("Server=localhost;Database=synthetic;User=root;Password=synthetic;");
+
+        var buildLookupQuery = typeof(EnterpriseRepository).GetMethod(
+            "BuildLookupByKeywordQuery",
+            BindingFlags.NonPublic | BindingFlags.Static);
+        Assert.NotNull(buildLookupQuery);
+
+        var query = buildLookupQuery!.Invoke(null, new object[] { client, "13800000000" });
+        Assert.NotNull(query);
+        var toSql = query!.GetType().GetMethod("ToSql", Type.EmptyTypes);
+        Assert.NotNull(toSql);
+        var sqlResult = toSql!.Invoke(query, null);
+        Assert.NotNull(sqlResult);
+        var keyProperty = sqlResult!.GetType().GetProperty("Key");
+        Assert.NotNull(keyProperty);
+        var sql = Assert.IsType<string>(keyProperty!.GetValue(sqlResult));
+
+        Assert.Contains("telephone", sql, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("creditCode", sql, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("scale", sql, StringComparison.OrdinalIgnoreCase);
     }
 
     [Fact]

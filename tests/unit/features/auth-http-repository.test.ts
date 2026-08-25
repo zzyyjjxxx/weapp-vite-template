@@ -1,44 +1,80 @@
 import type { AuthSession } from '@/features/auth/models'
-import type { ApiClient } from '@/platform/http-client'
+import type { ApiClient, ApiRequestOptions } from '@/platform/http-client'
 
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it } from 'vitest'
 import { createHttpAuthRepository } from '@/features/auth/http-repository'
+import { DISTRICT_OPTIONS, setActiveDistrictCode } from '@/platform/api-config'
+import { ApiError } from '@/platform/http-client'
 
 function createClient(responses: unknown[]): {
   client: ApiClient
-  calls: Array<{ method: string, path: string, options?: { body?: unknown, token?: string } }>
+  calls: Array<{ method: string, path: string, options?: ApiRequestOptions }>
 } {
-  const calls: Array<{ method: string, path: string, options?: { body?: unknown, token?: string } }> = []
+  const calls: Array<{ method: string, path: string, options?: ApiRequestOptions }> = []
   const client: ApiClient = {
     async request<T>(method, path, options) {
       calls.push({ method, path, options })
-      return responses.shift() as T
+      const response = responses.shift()
+      if (response instanceof Error) {
+        throw response
+      }
+      return response as T
     },
   }
   return { client, calls }
 }
 
 describe('HTTP auth repository', () => {
-  it('logs in, loads enterprise info, and maps token expiry', async () => {
-    const { client, calls } = createClient([
-      {
-        access_token: 'access-token',
-        refresh_token: 'refresh-token',
-        token_type: 'Bearer',
-        expires_in: 60,
-        refresh_expires_in: 600,
+  afterEach(() => {
+    setActiveDistrictCode('yz')
+  })
+
+  it('probes every district in parallel, then logs in and loads enterprise info on the match', async () => {
+    const matchedDistrict = DISTRICT_OPTIONS[4]
+    const calls: Array<{ method: string, path: string, options?: ApiRequestOptions }> = []
+    const client: ApiClient = {
+      async request<T>(method, path, options) {
+        calls.push({ method, path, options })
+
+        if (path === '/customapi/enterpriseapi/getenterprise') {
+          if (options?.baseUrl === matchedDistrict.baseUrl) {
+            return { exists: true, creditcode: '91330200EXAMPLE001' } as T
+          }
+          throw new ApiError('The enterprise was not found.', {
+            code: 'enterprise_not_found',
+            statusCode: 404,
+          })
+        }
+
+        if (path === '/customapi/enterpriseapi/login') {
+          return {
+            access_token: 'access-token',
+            refresh_token: 'refresh-token',
+            token_type: 'Bearer',
+            expires_in: 60,
+            refresh_expires_in: 600,
+          } as T
+        }
+
+        if (path === '/customapi/enterpriseapi/getinfo') {
+          return {
+            businessname: 'Example Enterprise',
+            creditcode: '91330200EXAMPLE001',
+            county: 'County',
+            region: 'Town',
+            phone: '13800000000',
+          } as T
+        }
+
+        throw new Error(`Unexpected request: ${method} ${path}`)
       },
-      {
-        businessname: 'Example Enterprise',
-        creditcode: '91330200EXAMPLE001',
-        county: 'County',
-        region: 'Town',
-        phone: '13800000000',
-      },
-    ])
+    }
     const repository = createHttpAuthRepository({ client, now: () => 1_000 })
 
-    const session = await repository.login({ username: '91330200EXAMPLE001', password: 'secret' })
+    const session = await repository.login({
+      username: '13800000000',
+      password: 'secret',
+    })
 
     expect(session).toEqual({
       token: 'access-token',
@@ -46,6 +82,7 @@ describe('HTTP auth repository', () => {
       tokenType: 'Bearer',
       expiresAt: 61_000,
       refreshExpiresAt: 601_000,
+      districtCode: matchedDistrict.value,
       enterprise: {
         id: '91330200EXAMPLE001',
         username: '91330200EXAMPLE001',
@@ -58,18 +95,27 @@ describe('HTTP auth repository', () => {
         phone: '13800000000',
       },
     })
-    expect(calls).toEqual([
-      {
+
+    expect(calls.slice(0, DISTRICT_OPTIONS.length)).toEqual(
+      DISTRICT_OPTIONS.map(district => ({
         method: 'POST',
-        path: '/customapi/enterpriseapi/login',
-        options: { body: { username: '91330200EXAMPLE001', password: 'secret' } },
-      },
-      {
-        method: 'GET',
-        path: '/customapi/enterpriseapi/getinfo',
-        options: { token: 'access-token' },
-      },
-    ])
+        path: '/customapi/enterpriseapi/getenterprise',
+        options: {
+          body: { keyword: '13800000000' },
+          baseUrl: district.baseUrl,
+        },
+      })),
+    )
+    expect(calls[DISTRICT_OPTIONS.length]).toEqual({
+      method: 'POST',
+      path: '/customapi/enterpriseapi/login',
+      options: { body: { username: '91330200EXAMPLE001', password: 'secret' } },
+    })
+    expect(calls[DISTRICT_OPTIONS.length + 1]).toEqual({
+      method: 'GET',
+      path: '/customapi/enterpriseapi/getinfo',
+      options: { token: 'access-token' },
+    })
   })
 
   it('refreshes tokens and preserves editable contact fields', async () => {
@@ -92,6 +138,7 @@ describe('HTTP auth repository', () => {
       token: 'old-access-token',
       refreshToken: 'old-refresh-token',
       expiresAt: 2_500,
+      districtCode: 'jb',
       enterprise: {
         id: '91330200EXAMPLE001',
         username: '91330200EXAMPLE001',

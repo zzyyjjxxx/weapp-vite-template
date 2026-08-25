@@ -2,6 +2,32 @@
 
 日期：2026-07-29
 
+## 自动区县企业查询与路由复用（2026-08-25）
+
+本轮实现登录前将法人手机号或统一社会信用代码并行发送到 12 个区县接口，由每个区县接口查询
+自己数据库中的 `m_preliminary_list.telephone`、`creditCode` 且固定 `scale=1`；返回企业的接口就是命中区县，随后将区县
+写入认证会话，登录、刷新、企业信息和用地需求请求继续复用该区县前缀。体验版/测试版使用原来的
+`http://183.134.232.143:8082/components/nx/{district}/`，本地开发使用
+`http://localhost:17163/`。
+
+| 命令 | 退出码 | 实际结果 |
+|---|---:|---|
+| `pnpm typecheck` | 0 | 应用与 E2E TypeScript 类型检查通过。 |
+| `pnpm exec vitest run tests/unit/features/auth-http-repository.test.ts tests/unit/platform/http-client.test.ts tests/unit/features/product-navigation.test.ts` | 0 | 3 个测试文件、13 个测试通过；覆盖 12 区县探测、命中后登录和按区县基址覆盖请求。 |
+| `pnpm lint` | 0 | 产品 ESLint 零警告通过。 |
+| `pnpm stylelint` | 0 | 样式检查通过。 |
+| `pnpm test` | 0 | 43 个测试文件、225 个测试通过。 |
+| `dotnet restore .\forguncy-server-api\tests\ForguncyServerApi.Tests\ForguncyServerApi.Tests.csproj` | 0 | 后端测试项目依赖还原成功。 |
+| `dotnet test .\forguncy-server-api\tests\ForguncyServerApi.Tests\ForguncyServerApi.Tests.csproj --configuration Release --no-restore` | 0 | Forguncy 后端 Release 测试 246/246 通过。 |
+| `pnpm build` | 0 | 微信小程序构建完成，主包 813 KB，生成 `dist/`。 |
+| `dotnet build .\forguncy-server-api\ForguncyServerApi.csproj --configuration Release --no-restore` | 0 | 后端 Release 编译成功，0 警告、0 错误。 |
+| `pnpm verify:generated-runtime` | 0 | Generated runtime contract verified。 |
+| `git diff --check` | 0 | 无空白错误；仅有 Windows 工作区 LF→CRLF 转换提示。 |
+
+本轮未执行真实区县接口登录、微信开发者工具交互或设备验收；因此没有把静态测试、构建结果或
+后端代码存在误报为线上接口联通和运行时通过。后端新接口为
+`POST /customapi/enterpriseapi/getenterprise`，请求体为 `{"keyword":"..."}`。
+
 ## TDD 文档一致性
 
 | 命令 | 退出码 | 实际结果 |
@@ -3384,3 +3410,67 @@ current worktree so the new `dist` output is loaded.
 - `pnpm typecheck`、`pnpm lint`、`pnpm stylelint` 均退出码 `0`；lint 无警告。
 - `pnpm build` 退出码 `0`，微信小程序主包 785 KB；重新构建后 `pnpm verify:generated-runtime` 退出码 `0`。
 - `pnpm analyze:budget` 和 `git diff --check` 通过；本次未进行微信开发者工具实时交互验证。
+
+## 登录区县路由切换（2026-08-20，实际结果）
+
+- 登录页新增所属区县单选按钮，默认鄞州区；12 个区县选项统一由
+  `src/platform/api-config.ts` 管理。
+- 登录成功返回的认证会话保存 `districtCode`。应用初始化的同一个 HTTP Client
+  根据当前会话动态选择 `/hs/`、`/jb/`、`/bl/`、`/zh/`、`/yz/`、`/fh/`、`/xs/`、
+  `/nh/`、`/gxq/`、`/yy/`、`/cx/` 或 `/qw/` 前缀；验证码和本地草稿仍保持 Mock/Storage。
+- 生成产物静态检查确认登录页包含 `login-district`、`districtCode`，vendor 产物包含
+  `http://183.134.232.143:8082/components/nx` 及区县前缀配置（域名切换前构建）。没有进行真实账号、短信、
+  微信开发者工具点击或真实后端写入验收。
+
+| 命令 / 检查 | 退出码 | 实际结果 |
+| --- | ---: | --- |
+| `pnpm prepare` | 0 | 生成 `.weapp-vite` 支持文件。 |
+| 聚焦类型检查 `pnpm typecheck:app` | 0 | Vue 应用类型检查通过。 |
+| `pnpm typecheck` | 0 | 应用与 E2E TypeScript 检查通过。 |
+| 聚焦区县/认证测试 | 0 | 4 个文件、16 个测试通过。 |
+| `pnpm exec vitest run --exclude tests/unit/components/land-demand-wizard.test.ts` | 0 | 42 个文件、193 个测试通过。 |
+| `pnpm lint` | 0 | 零警告产品 lint 通过。 |
+| `pnpm stylelint` | 0 | 样式检查通过。 |
+| `pnpm build` | 0 | 微信小程序构建通过；主包 812 KB。 |
+| `pnpm analyze:budget` | 0 | 包体预算检查通过。 |
+| `pnpm test` | 1 | 43 个文件中 42 个通过、222 个测试通过；唯一失败是未修改的 `src/pages/home/index.vue` 被 `tests/unit/components/land-demand-wizard.test.ts` 以 LF 字符串匹配，当前 Windows CRLF 内容未匹配。 |
+| `pnpm verify:generated-runtime` | 1 | 现有 `dist/weapp-vendors/wevu-watch.js` 含 `getSystemInfoSync`，触发既有生成运行时断言；与本次区县路由代码无关。 |
+| `git diff --check` | 0 | 无空白错误；仅有 Windows LF→CRLF 转换提示。 |
+
+## 正式接口域名切换（2026-08-20，实际结果）
+
+- 公共 API Origin 已从旧 IP 改为
+  `https://zzqs.jxj.ningbo.gov.cn:10088/components/nx`，区县路由结构保持不变。
+- 重启 `pnpm dev` 后初次编译成功，耗时 45196ms；`dist/common.js` 已静态包含新 HTTPS
+  域名。开发监听进程保持运行，未进行真实账号或后端接口写入请求。
+
+| 命令 / 检查 | 退出码 | 实际结果 |
+| --- | ---: | --- |
+| `pnpm test tests/unit/platform/http-client.test.ts` | 0 | 1 个文件、5 个测试通过，新鄞州区登录 URL 断言通过。 |
+| `pnpm typecheck` | 0 | 应用与 E2E TypeScript 检查通过。 |
+| `pnpm lint` | 0 | 零警告产品 lint 通过。 |
+| `pnpm stylelint` | 0 | 样式检查通过。 |
+| `pnpm dev` | 持续运行 | 初次编译成功，`dist/app.json`、登录页 WXML/JS 和 `dist/common.js` 已生成。 |
+| `pnpm open` | 未完成 | 微信开发者工具打开阶段无新窗口输出，已停止该命令；不影响 `pnpm dev` 监听。 |
+
+## 本地开发与体验/测试构建 API 分流（2026-08-24，实际结果）
+
+- `src/platform/api-config.ts` 现在按 Vite 模式选择 API Origin：`development` 使用不拼接区县前缀的
+  `http://localhost:17163`；其他构建模式（包括体验版、测试版构建）继续使用
+  `https://zzqs.jxj.ningbo.gov.cn:10088/components/nx` 并拼接区县前缀。
+- 区县选择、登录会话和 HTTP Repository 分层均未改变；只有本地路径不拼接区县前缀。
+- `pnpm dev` 初次构建成功，最终 `dist` 静态检查只发现本地地址且未发现 `localhost:17163/{district}/`；
+  `pnpm build` 成功，最终 `dist` 静态检查只发现正式域名，未发现本地地址。
+- 没有进行微信开发者工具登录、真实账号登录或真实后端写入验收。
+
+| 命令 / 检查 | 退出码 | 实际结果 |
+| --- | ---: | --- |
+| `pnpm test tests/unit/platform/http-client.test.ts` | 0 | 1 个文件、6 个测试通过。 |
+| `pnpm dev` | 持续运行 | 初次构建成功；`dist/common.js` 包含 `http://localhost:17163`，不包含正式域名。 |
+| `pnpm build` | 0 | 微信小程序构建通过；主包 812 KB；`dist` 包含正式域名，不包含 `http://localhost:17163`。 |
+| `pnpm typecheck` | 0 | 应用与 E2E TypeScript 检查通过。 |
+| `pnpm lint` | 0 | 零警告产品 lint 通过。 |
+| `pnpm stylelint` | 0 | 样式检查通过。 |
+| `pnpm exec vitest run --exclude tests/unit/components/land-demand-wizard.test.ts` | 0 | 42 个文件、194 个测试通过。 |
+| `pnpm test` | 1 | 43 个文件中 42 个通过、223 个测试通过；唯一失败仍是既有 Windows CRLF/LF 源码字符串断言，与本次 API 环境分流无关。 |
+| `git diff --check` | 0 | 无空白错误；仅有 Windows LF→CRLF 转换提示。 |

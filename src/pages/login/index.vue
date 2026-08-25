@@ -62,7 +62,7 @@ function updatePassword(detail: unknown): void {
 }
 
 function validate(input: LoginInput): boolean {
-  usernameError.value = input.username ? '' : '请输入统一社会信用代码'
+  usernameError.value = input.username ? '' : '请输入法人手机号或统一社会信用代码'
   passwordError.value = input.password ? '' : '请输入密码'
   return !usernameError.value && !passwordError.value
 }
@@ -125,7 +125,7 @@ async function submit(): Promise<void> {
           :maxlength="32"
           status="default"
           tips=""
-          placeholder="请输入统一社会信用代码"
+          placeholder="请输入法人手机号或统一社会信用代码"
           @change="updateUsername"
         >
           <template #prefix-icon>

@@ -1,5 +1,6 @@
 import type { AuthSession, EnterpriseProfile } from '@/features/auth/models'
 import type { StorageAdapter } from '@/platform/storage'
+import { isDistrictCode } from '@/platform/api-config'
 
 export const AUTH_STORAGE_KEY = 'land-demand.auth'
 
@@ -58,6 +59,7 @@ function isAuthSession(value: unknown): value is AuthSession {
   const refreshToken = unwrapRef(value.refreshToken)
   const tokenType = unwrapRef(value.tokenType)
   const refreshExpiresAt = unwrapRef(value.refreshExpiresAt)
+  const districtCode = unwrapRef(value.districtCode)
 
   return (
     typeof value.token === 'string'
@@ -65,6 +67,7 @@ function isAuthSession(value: unknown): value is AuthSession {
     && (refreshToken === undefined || typeof refreshToken === 'string')
     && (tokenType === undefined || typeof tokenType === 'string')
     && (refreshExpiresAt === undefined || typeof refreshExpiresAt === 'number')
+    && (districtCode === undefined || isDistrictCode(districtCode))
     && isEnterpriseProfile(value.enterprise)
   )
 }

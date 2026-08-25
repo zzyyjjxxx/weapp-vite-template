@@ -15,6 +15,7 @@ const props = withDefaults(defineProps<{
   options?: readonly SinglePickerOptionInput[]
   placeholder?: string
   required?: boolean
+  disabled?: boolean
   error?: string | null
 }>(), {
   title: '',
@@ -22,6 +23,7 @@ const props = withDefaults(defineProps<{
   options: () => [],
   placeholder: '请选择',
   required: false,
+  disabled: false,
   error: '',
 })
 const emit = defineEmits<{
@@ -45,6 +47,9 @@ const displayValue = computed(() => (
 const errorText = computed(() => props.error ?? '')
 
 function open(): void {
+  if (props.disabled) {
+    return
+  }
   visible.value = true
 }
 
@@ -67,6 +72,7 @@ function confirm(detail: unknown): void {
       :title="props.title || ''"
       :note="displayValue || ''"
       :required="props.required"
+      :disabled="props.disabled"
       t-class-center="field-selector__center"
       t-class-note="field-selector__note"
       arrow

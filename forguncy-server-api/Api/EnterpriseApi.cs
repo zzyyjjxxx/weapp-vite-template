@@ -11,6 +11,56 @@ public class EnterpriseApi : ForguncyApi
     private static Func<CancellationToken, Task<EnterpriseCompositionRoot>>? enterpriseFactoryOverrideForTests;
 
     [Post]
+    public async Task GetEnterprise()
+    {
+        var cancellationToken = Context.RequestAborted;
+        try
+        {
+            EnterpriseLookupRequest request;
+            try
+            {
+                request = await EnterpriseLookupRequestReader.ReadAsync(Context.Request, cancellationToken);
+            }
+            catch (EnterpriseLookupRequestFormatException)
+            {
+                await ApiResponseWriter.WriteJsonAsync(
+                    Context.Response,
+                    400,
+                    new ErrorResponse("invalid_request"),
+                    cancellationToken);
+                return;
+            }
+
+            var enterprise = await GetEnterpriseAsync(cancellationToken);
+            var profiles = await enterprise.EnterpriseService.FindByLookupAsync(
+                request.Keyword,
+                cancellationToken);
+            var response = profiles.Count == 0
+                ? CreateEnterpriseLookupNotFoundResponse()
+                : CreateEnterpriseLookupResponse(profiles[0]);
+
+            await ApiResponseWriter.WriteJsonAsync(
+                Context.Response,
+                response.StatusCode,
+                response.Payload,
+                cancellationToken);
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            throw;
+        }
+        catch (Exception exception)
+        {
+            RecordUnexpectedLookupFailure(Context.RequestServices, exception);
+            await ApiResponseWriter.WriteJsonAsync(
+                Context.Response,
+                500,
+                ApiErrorDiagnostics.CreateServerError(Context.Request, "enterprise.lookup", exception),
+                cancellationToken);
+        }
+    }
+
+    [Post]
     public async Task Login()
     {
         var cancellationToken = Context.RequestAborted;
@@ -347,6 +397,9 @@ public class EnterpriseApi : ForguncyApi
     private static void RecordUnexpectedLoginFailure(IServiceProvider? services, Exception exception) =>
         EnterpriseDiagnostics.RecordLogin(services, exception);
 
+    private static void RecordUnexpectedLookupFailure(IServiceProvider? services, Exception exception) =>
+        EnterpriseDiagnostics.RecordLookup(services, exception);
+
     private static void RecordUnexpectedRefreshFailure(IServiceProvider? services, Exception exception) =>
         EnterpriseDiagnostics.RecordRefresh(services, exception);
 
@@ -362,6 +415,12 @@ public class EnterpriseApi : ForguncyApi
     private static ErrorResponse CreateServerErrorResponse() => new("server_error");
 
     private static ApiResponse CreateInvalidAccessTokenResponse() => new(401, new ErrorResponse("invalid_token"));
+
+    private static ApiResponse CreateEnterpriseLookupResponse(EnterpriseProfile profile) =>
+        new(200, new EnterpriseLookupResponse(true, profile.CreditCode));
+
+    private static ApiResponse CreateEnterpriseLookupNotFoundResponse() =>
+        new(404, new ErrorResponse("enterprise_not_found"));
 
     private static ApiResponse CreateGetInfoNotFoundResponse() => new(404, new ErrorResponse("enterprise_not_found"));
 
@@ -468,6 +527,10 @@ public class EnterpriseApi : ForguncyApi
         [property: JsonProperty("county")] string County,
         [property: JsonProperty("region")] string Region,
         [property: JsonProperty("phone")] string Phone);
+
+    private record EnterpriseLookupResponse(
+        [property: JsonProperty("exists")] bool Exists,
+        [property: JsonProperty("creditcode")] string CreditCode);
 
     private record SendCodeResponse(
         [property: JsonProperty("success")] bool Success,

@@ -15,6 +15,7 @@ import { createMemoryStorage } from '../../helpers/memory-storage'
 const session: AuthSession = {
   token: 'demo-session-token',
   expiresAt: Date.now() + 60_000,
+  districtCode: 'hs',
   enterprise: {
     id: 'enterprise-demo',
     username: 'demo',

@@ -268,7 +268,7 @@
 <body>
   <main class="app">
     <h1>企业用地需求 API 快速测试</h1>
-    <p class="subtitle">登录后自动携带 access token，可直接测试 8 个正式接口并查看原始响应。</p>
+    <p class="subtitle">可先查询企业，再登录并自动携带 access token，直接测试 9 个正式接口并查看原始响应。</p>
 
     <section class="toolbar">
       <div class="field">
@@ -294,12 +294,28 @@
     <section class="grid">
       <article class="card">
         <div class="card-heading">
-          <h2>1. 登录</h2>
+          <h2>1. 查询企业</h2>
+          <span class="route">POST /customapi/enterpriseapi/getenterprise</span>
+        </div>
+        <div class="field">
+          <label for="enterpriseKeyword">keyword / 法人手机号或统一社会信用代码</label>
+          <input id="enterpriseKeyword" autocomplete="off" placeholder="13800000000">
+        </div>
+        <p class="hint">服务端仅返回 <code>m_preliminary_list.scale=1</code> 的企业。</p>
+        <div class="actions">
+          <button id="enterpriseLookupButton" type="button">查询企业</button>
+        </div>
+        <pre id="enterpriseLookupResult" class="result">尚未调用</pre>
+      </article>
+
+      <article class="card">
+        <div class="card-heading">
+          <h2>2. 登录</h2>
           <span class="route">POST /customapi/enterpriseapi/login</span>
         </div>
         <div class="fields">
           <div class="field">
-            <label for="loginUsername">username / 统一社会信用代码</label>
+            <label for="loginUsername">username / 法人手机号或统一社会信用代码</label>
             <input id="loginUsername" autocomplete="username" placeholder="91330200SYNTHETIC">
           </div>
           <div class="field">
@@ -315,7 +331,7 @@
 
       <article class="card">
         <div class="card-heading">
-          <h2>2. 刷新 Token</h2>
+          <h2>3. 刷新 Token</h2>
           <span class="route">POST /customapi/enterpriseapi/refresh</span>
         </div>
         <div class="field">
@@ -330,7 +346,7 @@
 
       <article class="card">
         <div class="card-heading">
-          <h2>3. 企业信息</h2>
+          <h2>4. 企业信息</h2>
           <span class="route">GET /customapi/enterpriseapi/getinfo</span>
         </div>
         <p class="hint">使用当前 access token 查询企业名称、统一社会信用代码、县区和区域。</p>
@@ -342,7 +358,7 @@
 
       <article class="card">
         <div class="card-heading">
-          <h2>4. 发送短信验证码</h2>
+          <h2>5. 发送短信验证码</h2>
           <span class="route">POST /customapi/enterpriseapi/sendcode</span>
         </div>
         <div class="field">
@@ -357,7 +373,7 @@
 
       <article class="card">
         <div class="card-heading">
-          <h2>5. 校验短信验证码</h2>
+          <h2>6. 校验短信验证码</h2>
           <span class="route">POST /customapi/enterpriseapi/verifycode</span>
         </div>
         <div class="fields">
@@ -378,7 +394,7 @@
 
       <article class="card">
         <div class="card-heading">
-          <h2>6. 查询用地需求</h2>
+          <h2>7. 查询用地需求</h2>
           <span class="route">GET /customapi/landdemandapi/getlanddemand</span>
         </div>
         <p class="hint">使用当前 access token，企业归属从 Token 的 name claim 获取。</p>
@@ -390,7 +406,7 @@
 
       <article class="card wide">
         <div class="card-heading">
-          <h2>7. 新增用地需求</h2>
+          <h2>8. 新增用地需求</h2>
           <span class="route">POST /customapi/landdemandapi/addlanddemand</span>
         </div>
         <div class="field">
@@ -405,7 +421,7 @@
 
       <article class="card wide">
         <div class="card-heading">
-          <h2>8. 更新用地需求</h2>
+          <h2>9. 更新用地需求</h2>
           <span class="route">POST /customapi/landdemandapi/updatelanddemand</span>
         </div>
         <div class="field">
@@ -629,6 +645,16 @@
       updateAuthState();
 
       $("#clearTokens").addEventListener("click", resetTokens);
+
+      $("#enterpriseLookupButton").addEventListener("click", function () {
+        run("enterpriseLookupButton", "enterpriseLookupResult", function () {
+          return callApi(
+            "POST",
+            "/customapi/enterpriseapi/getenterprise",
+            { keyword: $("#enterpriseKeyword").value.trim() }
+          );
+        });
+      });
 
       $("#loginButton").addEventListener("click", function () {
         run("loginButton", "loginResult", async function () {

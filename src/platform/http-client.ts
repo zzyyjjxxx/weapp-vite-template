@@ -24,6 +24,11 @@ export type MiniProgramRequest = (options: MiniProgramRequestOptions) => unknown
 export interface ApiRequestOptions {
   body?: unknown
   token?: string
+  /**
+   * Optional per-request route override used by the unauthenticated district
+   * probe. Business repositories still pass relative paths only.
+   */
+  baseUrl?: string
 }
 
 export interface ApiClient {
@@ -111,10 +116,16 @@ const defaultRequest = wpi.request as unknown as MiniProgramRequest
 
 export function createApiClient(options: {
   baseUrl?: string
+  getBaseUrl?: () => string
   request?: MiniProgramRequest
 } = {}): ApiClient {
-  const baseUrl = normalizeBaseUrl(options.baseUrl ?? API_BASE_URL)
+  const baseUrl = options.baseUrl === undefined
+    ? undefined
+    : normalizeBaseUrl(options.baseUrl)
   const request = options.request ?? defaultRequest
+  const resolveBaseUrl = (): string => normalizeBaseUrl(
+    options.getBaseUrl?.() ?? baseUrl ?? API_BASE_URL,
+  )
 
   return {
     request<T>(
@@ -135,7 +146,10 @@ export function createApiClient(options: {
       return new Promise<T>((resolve, reject) => {
         try {
           request({
-            url: createRequestUrl(baseUrl, path),
+            url: createRequestUrl(
+              normalizeBaseUrl(requestOptions.baseUrl ?? resolveBaseUrl()),
+              path,
+            ),
             method,
             data: requestOptions.body,
             header,

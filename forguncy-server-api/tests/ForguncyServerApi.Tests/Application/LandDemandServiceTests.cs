@@ -505,6 +505,11 @@ public sealed class LandDemandServiceTests
             this.profile = profile;
         }
 
+        public Task<IReadOnlyList<EnterpriseProfile>> FindByLookupAsync(
+            string keyword,
+            CancellationToken cancellationToken) =>
+            Task.FromResult<IReadOnlyList<EnterpriseProfile>>(Array.Empty<EnterpriseProfile>());
+
         public string? LastCreditCode { get; private set; }
 
         public Task<EnterpriseProfile?> FindByCreditCodeAsync(string creditCode, CancellationToken cancellationToken)

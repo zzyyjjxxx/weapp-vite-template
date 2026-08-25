@@ -58,6 +58,14 @@ public sealed class EnterpriseServiceTests
 
         public string? LastCreditCode { get; private set; }
 
+        public Task<IReadOnlyList<EnterpriseProfile>> FindByLookupAsync(
+            string keyword,
+            CancellationToken cancellationToken) =>
+            Task.FromResult<IReadOnlyList<EnterpriseProfile>>(
+                profile is not null && profile.CreditCode == keyword
+                    ? new[] { profile }
+                    : Array.Empty<EnterpriseProfile>());
+
         public Task<EnterpriseProfile?> FindByCreditCodeAsync(string creditCode, CancellationToken cancellationToken)
         {
             LastCreditCode = creditCode;

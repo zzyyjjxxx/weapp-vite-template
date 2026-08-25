@@ -1,9 +1,22 @@
 import type { ApiError, MiniProgramRequestOptions } from '@/platform/http-client'
 
 import { describe, expect, it } from 'vitest'
+import {
+  DEPLOYED_API_ORIGIN,
+  DISTRICT_OPTIONS,
+  getApiBaseUrl,
+  LOCAL_API_ORIGIN,
+} from '@/platform/api-config'
 import { createApiClient } from '@/platform/http-client'
 
 describe('api client', () => {
+  it('keeps separate local and deployed API origins', () => {
+    expect(LOCAL_API_ORIGIN).toBe('http://localhost:17163')
+    expect(DEPLOYED_API_ORIGIN).toBe(
+      'http://183.134.232.143:8082/components/nx',
+    )
+  })
+
   it('uses the official API prefix for default requests', async () => {
     let captured: MiniProgramRequestOptions | undefined
     const client = createApiClient({
@@ -20,6 +33,47 @@ describe('api client', () => {
     expect(captured?.url).toBe(
       'http://183.134.232.143:8082/components/nx/yz/customapi/enterpriseapi/login',
     )
+  })
+
+  it('supports a per-request district base URL for unauthenticated probes', async () => {
+    let captured: MiniProgramRequestOptions | undefined
+    const client = createApiClient({
+      baseUrl: 'http://localhost:17163/',
+      request: (options) => {
+        captured = options
+        options.success?.({ statusCode: 200, data: { exists: true } })
+      },
+    })
+
+    await client.request('POST', '/customapi/enterpriseapi/getenterprise', {
+      body: { keyword: '13800000000' },
+      baseUrl: DISTRICT_OPTIONS[0].baseUrl,
+    })
+
+    expect(captured?.url).toBe(
+      'http://183.134.232.143:8082/components/nx/hs/customapi/enterpriseapi/getenterprise',
+    )
+  })
+
+  it('switches every relative API request to the selected district prefix', async () => {
+    let selectedDistrict = DISTRICT_OPTIONS[0].value
+    let captured: MiniProgramRequestOptions | undefined
+    const client = createApiClient({
+      getBaseUrl: () => getApiBaseUrl(selectedDistrict),
+      request: (options) => {
+        captured = options
+        options.success?.({ statusCode: 200, data: { ok: true } })
+      },
+    })
+
+    for (const district of DISTRICT_OPTIONS) {
+      selectedDistrict = district.value
+      await client.request('GET', '/customapi/landdemandapi/getlanddemand')
+
+      expect(captured?.url).toBe(
+        `${district.baseUrl}customapi/landdemandapi/getlanddemand`,
+      )
+    }
   })
 
   it('builds JSON requests with the bearer token', async () => {

@@ -2,16 +2,25 @@ import type {
   AuthRepository,
   AuthSession,
   EnterpriseInfo,
+  EnterpriseLookupInput,
+  EnterpriseLookupResult,
   EnterpriseProfile,
   LoginInput,
 } from './models'
 
 import type { ApiClient } from '@/platform/http-client'
+import {
+  DISTRICT_OPTIONS,
+  getActiveDistrictCode,
+  getApiBaseUrl,
+  setActiveDistrictCode,
+} from '@/platform/api-config'
 import { ApiError } from '@/platform/http-client'
 
 const LOGIN_PATH = '/customapi/enterpriseapi/login'
 const REFRESH_PATH = '/customapi/enterpriseapi/refresh'
 const GET_INFO_PATH = '/customapi/enterpriseapi/getinfo'
+const GET_ENTERPRISE_PATH = '/customapi/enterpriseapi/getenterprise'
 
 interface TokenResponse {
   access_token: string
@@ -19,6 +28,11 @@ interface TokenResponse {
   token_type?: string
   expires_in: number
   refresh_expires_in: number
+}
+
+interface EnterpriseLookupResponse {
+  exists: true
+  creditcode: string
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -65,6 +79,21 @@ function readEnterpriseInfo(value: unknown): EnterpriseInfo {
     county: readString(value.county, 'county'),
     region: readString(value.region, 'region'),
     phone: typeof value.phone === 'string' ? value.phone : '',
+  }
+}
+
+function readEnterpriseLookup(value: unknown): EnterpriseLookupResponse {
+  if (!isRecord(value)) {
+    throw new Error('The enterprise lookup response is invalid.')
+  }
+
+  if (value.exists !== true) {
+    throw new Error('The enterprise lookup response is invalid.')
+  }
+
+  return {
+    exists: true,
+    creditcode: readString(value.creditcode, 'creditcode'),
   }
 }
 
@@ -116,6 +145,57 @@ export function createHttpAuthRepository(options: {
 }): AuthRepository {
   const now = options.now ?? Date.now
 
+  async function findEnterprise(input: EnterpriseLookupInput): Promise<EnterpriseLookupResult> {
+    const keyword = input.keyword.trim()
+    if (!keyword) {
+      throw new Error('请输入企业查询条件')
+    }
+
+    const results = await Promise.allSettled(
+      DISTRICT_OPTIONS.map(async (district) => {
+        try {
+          const response = await options.client.request<unknown>(
+            'POST',
+            GET_ENTERPRISE_PATH,
+            {
+              body: { keyword },
+              baseUrl: getApiBaseUrl(district.value),
+            },
+          )
+          const enterprise = readEnterpriseLookup(response)
+          return {
+            creditcode: enterprise.creditcode,
+            districtCode: district.value,
+          }
+        }
+        catch (error) {
+          if (error instanceof ApiError && error.code === 'enterprise_not_found') {
+            return undefined
+          }
+          throw error
+        }
+      }),
+    )
+
+    const match = results.find(
+      result => result.status === 'fulfilled' && result.value !== undefined,
+    )
+    if (match?.status === 'fulfilled' && match.value) {
+      setActiveDistrictCode(match.value.districtCode)
+      return match.value
+    }
+
+    const failure = results.find(result => result.status === 'rejected')
+    if (failure?.status === 'rejected') {
+      throw mapAuthError(failure.reason, '企业查询失败，请稍后重试')
+    }
+
+    throw mapAuthError(
+      new ApiError('The enterprise was not found.', { code: 'enterprise_not_found', statusCode: 404 }),
+      '企业信息不存在',
+    )
+  }
+
   async function getInfo(token: string): Promise<EnterpriseInfo> {
     try {
       const response = await options.client.request<unknown>('GET', GET_INFO_PATH, { token })
@@ -144,6 +224,7 @@ export function createHttpAuthRepository(options: {
     tokens: TokenResponse,
     username: string,
     info: EnterpriseInfo,
+    districtCode: ReturnType<typeof getActiveDistrictCode>,
     previous?: AuthSession,
   ): AuthSession {
     const timestamp = now()
@@ -153,15 +234,23 @@ export function createHttpAuthRepository(options: {
       tokenType: tokens.token_type ?? 'Bearer',
       expiresAt: timestamp + tokens.expires_in * 1_000,
       refreshExpiresAt: timestamp + tokens.refresh_expires_in * 1_000,
+      districtCode,
       enterprise: mapEnterpriseProfile(username, info, previous?.enterprise),
     }
   }
 
   return {
+    findEnterprise,
+
     async login(input: LoginInput): Promise<AuthSession> {
-      const tokens = await readTokens('POST', LOGIN_PATH, input)
+      const lookup = await findEnterprise({ keyword: input.username })
+      const districtCode = setActiveDistrictCode(lookup.districtCode)
+      const tokens = await readTokens('POST', LOGIN_PATH, {
+        username: lookup.creditcode,
+        password: input.password,
+      })
       const info = await getInfo(tokens.access_token)
-      return createSession(tokens, input.username, info)
+      return createSession(tokens, lookup.creditcode, info, districtCode)
     },
 
     async refresh(session: AuthSession): Promise<AuthSession> {
@@ -169,11 +258,12 @@ export function createHttpAuthRepository(options: {
         throw new Error('登录状态无法刷新，请重新登录')
       }
 
+      const districtCode = setActiveDistrictCode(session.districtCode ?? getActiveDistrictCode())
       const tokens = await readTokens('POST', REFRESH_PATH, {
         refresh_token: session.refreshToken,
       })
       const info = await getInfo(tokens.access_token)
-      return createSession(tokens, session.enterprise.username, info, session)
+      return createSession(tokens, session.enterprise.username, info, districtCode, session)
     },
 
     getInfo,

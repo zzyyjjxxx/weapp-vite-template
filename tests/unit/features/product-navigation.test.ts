@@ -10,7 +10,10 @@ describe('product navigation source contract', () => {
 
     expect(login).toContain('data-testid="login-submit"')
     expect(login).toContain('text="正在登录"')
-    expect(login).toContain('placeholder="请输入统一社会信用代码"')
+    expect(login).toContain('placeholder="请输入法人手机号或统一社会信用代码"')
+    expect(login).not.toContain('data-testid="login-district"')
+    expect(login).not.toContain('SinglePicker')
+    expect(login).not.toContain('setActiveDistrictCode')
     expect(login).toContain('status="default"')
     expect(login).toContain('v-if="usernameError" class="login__field-error"')
     expect(login).toContain('tips=""')

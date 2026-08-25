@@ -1,12 +1,30 @@
-import type { AuthSession, EnterpriseInfo, LoginInput } from './models'
+import type {
+  AuthSession,
+  EnterpriseInfo,
+  EnterpriseLookupInput,
+  EnterpriseLookupResult,
+  LoginInput,
+} from './models'
 
+import { setActiveDistrictCode } from '@/platform/api-config'
 import { getAuthRepository } from './repository'
 
-export function login(input: LoginInput): Promise<AuthSession> {
+export async function login(input: LoginInput): Promise<AuthSession> {
   return getAuthRepository().login(input)
 }
 
+export function findEnterprise(input: EnterpriseLookupInput): Promise<EnterpriseLookupResult> {
+  const repository = getAuthRepository()
+  if (!repository.findEnterprise) {
+    return Promise.reject(new Error('当前认证适配器不支持企业查询'))
+  }
+  return repository.findEnterprise(input)
+}
+
 export function refresh(session: AuthSession): Promise<AuthSession> {
+  if (session.districtCode) {
+    setActiveDistrictCode(session.districtCode)
+  }
   const repository = getAuthRepository()
   if (!repository.refresh) {
     return Promise.reject(new Error('当前认证适配器不支持刷新登录状态'))

@@ -8,7 +8,7 @@ import { createHttpAuthRepository } from '@/features/auth/http-repository'
 import { configureAuthRepository } from '@/features/auth/repository'
 import { createHttpLandDemandRepository } from '@/features/land-demand/http-repository'
 import { configureLandDemandRepository } from '@/features/land-demand/repository'
-import { API_BASE_URL } from '@/platform/api-config'
+import { getActiveDistrictCode, getApiBaseUrl } from '@/platform/api-config'
 import { createApiClient } from '@/platform/http-client'
 import { createNetworkStatusAdapter } from '@/platform/network-status'
 import { setupRouter } from '@/router'
@@ -24,7 +24,9 @@ setupRouter()
 setupQueryOnlineManager(createNetworkStatusAdapter())
 
 const auth = useAuthStore()
-const apiClient = createApiClient({ baseUrl: API_BASE_URL })
+const apiClient = createApiClient({
+  getBaseUrl: () => getApiBaseUrl(auth.session.value?.districtCode ?? getActiveDistrictCode()),
+})
 configureAuthRepository(createHttpAuthRepository({ client: apiClient }))
 configureLandDemandRepository(createHttpLandDemandRepository({
   client: apiClient,

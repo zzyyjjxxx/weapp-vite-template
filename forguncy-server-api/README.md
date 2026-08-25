@@ -1,10 +1,11 @@
 # Forguncy enterprise land-demand Web API
 
-This class library targets Forguncy 8.0.4 and exposes eight custom Web API routes:
+This class library targets Forguncy 8.0.4 and exposes nine custom Web API routes:
 
 ```text
 POST /customapi/enterpriseapi/login
 POST /customapi/enterpriseapi/refresh
+POST /customapi/enterpriseapi/getenterprise
 GET /customapi/enterpriseapi/getinfo
 POST /customapi/enterpriseapi/sendcode
 POST /customapi/enterpriseapi/verifycode
@@ -18,9 +19,17 @@ Forguncy 8.0.4 target are included in `lib/` and both project files reference
 that repository directory by default. `ForguncyBin` can still be overridden
 when building against a deliberately selected external Forguncy SDK.
 
-The enterprise routes own login, refresh, and enterprise profile lookup. The
-land-demand routes own querying, creating, and updating an enterprise's filing
-record. There are no issue, validate, logout, or legacy alias routes.
+The enterprise routes own pre-login enterprise lookup, login, refresh, and
+enterprise profile lookup. The pre-login lookup accepts JSON or URL-encoded
+form data with a `keyword` containing the legal representative phone or credit
+code. It only returns records whose `scale=1`, and
+returns `{"exists":true,"creditcode":"..."}` on success or
+`{"error":"enterprise_not_found"}` with `404` when no matching enterprise is
+found. Each district deployment executes this query against its own
+`m_preliminary_list`; the caller identifies the matching district from the
+endpoint that returns the enterprise. The land-demand routes own querying,
+creating, and updating an enterprise's filing record. There are no issue,
+validate, logout, or legacy alias routes.
 
 ## Authentication and ownership
 
@@ -214,6 +223,8 @@ connection information, signing keys, SQL text, or credentials.
 
 | Route | Status | Body |
 | --- | --- | --- |
+| Enterprise lookup | 400 | `{"error":"invalid_request"}` |
+| Enterprise lookup | 404 | `{"error":"enterprise_not_found"}` |
 | Login | 400 | `{"error":"invalid_request"}` |
 | Login | 401 | `{"error":"invalid_credentials"}` |
 | Refresh | 400 | `{"error":"invalid_request"}` |
@@ -300,13 +311,13 @@ not put JWT values in environment variables or commit them to source control.
 Restart the Forguncy application process after changing JWT rows in the
 `config` table so the composition is rebuilt.
 
-Expose all eight routes only through the Forguncy site's HTTPS endpoint or an
+Expose all nine routes only through the Forguncy site's HTTPS endpoint or an
 equivalent trusted network boundary. Never expose credentials through an
 unprotected direct HTTP endpoint.
 
 ## HTML API quick test
 
-api-test.html is a dependency-free browser test page for all eight routes.
+api-test.html is a dependency-free browser test page for all nine routes.
 Set the API base URL, log in, and then use the access token to call the
 enterprise, SMS, and land-demand operations. The add/update payloads are
 editable JSON and start with a draft example (landusedemand=2).
@@ -387,5 +398,5 @@ Upload the DLL bundle from `bin\Release\net472`, including
 `config` table as described above. Configure the existing database connection
 only through the Forguncy `config` table row where `item='ssl'`; the API does
 not initialize that database. The designer integration intentionally contains
-only the six documented routes; issue, validate, logout, and legacy aliases
+only the nine documented routes; issue, validate, logout, and legacy aliases
 are intentionally absent by design.

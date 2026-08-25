@@ -1,6 +1,6 @@
 # 企业用地需求填报小程序
 
-基于 Weapp-Vite、Wevu、TDesign MiniProgram、构建期 TailwindCSS 和 TanStack Query Core 的企业用地需求填报小程序。认证和用地需求记录通过正式环境 `http://183.134.232.143:8082/components/nx/yz/` 的 HTTP Repository 接入；验证码和本地草稿仍使用 Mock/微信小程序 Storage，仅用于本地流程测试，不代表真实短信或生产数据。
+基于 Weapp-Vite、Wevu、TDesign MiniProgram、构建期 TailwindCSS 和 TanStack Query Core 的企业用地需求填报小程序。登录前将法人手机号或统一社会信用代码并行发送到各区县接口，由各区县接口查询各自数据库中的 `m_preliminary_list`；命中后认证和用地需求记录通过原来的 `http://183.134.232.143:8082/components/nx/{district}/` HTTP Repository 接入；验证码和本地草稿仍使用 Mock/微信小程序 Storage，仅用于本地流程测试，不代表真实短信或生产数据。
 
 ## 本地体验
 
