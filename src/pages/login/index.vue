@@ -5,7 +5,11 @@ import { computed, onLoad, onShow, ref } from 'wevu'
 import AppIcon from '@/components/ui/app-icon/index.vue'
 import PageTransitionLoading from '@/components/ui/page-transition-loading/index.vue'
 import { useLoginMutation, useWechatPhoneLoginMutation } from '@/features/auth/queries'
-import { readStringDetail, readWechatPhoneCodeDetail } from '@/platform/event-detail'
+import {
+  readStringDetail,
+  readWechatPhoneCodeDetail,
+  summarizeWechatPhoneCodeDetail,
+} from '@/platform/event-detail'
 import { usePageTransitionLoading } from '@/platform/page-transition'
 import { replaceUrl } from '@/router/navigation'
 import { parseReturnTo } from '@/router/query'
@@ -112,6 +116,8 @@ async function handleWechatPhoneNumber(detail: unknown): Promise<void> {
 
   formError.value = ''
   phoneLoginError.value = ''
+  // eslint-disable-next-line no-console
+  console.warn('[wechat-phone-login] getPhoneNumber callback', summarizeWechatPhoneCodeDetail(detail))
   const phoneLogin = readWechatPhoneCodeDetail(detail)
   if (phoneLogin.error) {
     phoneLoginError.value = phoneLogin.error
@@ -119,12 +125,22 @@ async function handleWechatPhoneNumber(detail: unknown): Promise<void> {
   }
 
   try {
+    // eslint-disable-next-line no-console
+    console.info('[wechat-phone-login] submitting authorization code', {
+      codeLength: phoneLogin.code.length,
+    })
     await runTransition(async () => {
       await wechatPhoneLoginMutation.mutateAsync({ code: phoneLogin.code })
       await replaceUrl(buildFreshLoginUrl(returnTo.value))
     })
+    // eslint-disable-next-line no-console
+    console.info('[wechat-phone-login] login succeeded')
   }
-  catch {
+  catch (error) {
+    // eslint-disable-next-line no-console
+    console.error('[wechat-phone-login] login request failed', {
+      message: error instanceof Error ? error.message : String(error),
+    })
     // The mutation result exposes the sanitized API error to the template.
   }
 }

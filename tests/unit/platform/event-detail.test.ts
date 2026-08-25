@@ -7,6 +7,7 @@ import {
   readStringArrayDetail,
   readStringDetail,
   readWechatPhoneCodeDetail,
+  summarizeWechatPhoneCodeDetail,
 } from '@/platform/event-detail'
 
 describe('Wevu event detail helpers', () => {
@@ -44,6 +45,24 @@ describe('Wevu event detail helpers', () => {
     expect(readWechatPhoneCodeDetail({})).toEqual({
       code: '',
       error: '未获取到微信手机号授权，请重新点击',
+    })
+  })
+
+  it('summarizes the WeChat phone callback without logging the code or payload values', () => {
+    expect(summarizeWechatPhoneCodeDetail({
+      detail: {
+        code: 'phone-code',
+        errMsg: 'getPhoneNumber:ok',
+      },
+    })).toEqual({
+      shape: 'wrapped',
+      wrapperKeys: ['detail'],
+      payloadKeys: ['code', 'errMsg'],
+      hasCode: true,
+      codeLength: 10,
+      errMsg: 'getPhoneNumber:ok',
+      errno: null,
+      hasLegacyEncryptedPayload: false,
     })
   })
 })

@@ -3499,3 +3499,20 @@ current worktree so the new `dist` output is loaded.
 | `git diff --check` | 0 | 无空白错误；仅有 Windows 工作区 LF→CRLF 转换提示。 |
 
 本轮没有执行微信开发者工具、真实微信授权、真实 HTTP/短信或真机验收；构建和静态测试不能替代真实 `getPhoneNumber` 回调、微信 AppID 配置、合法域名和后端数据库匹配验证。
+
+## 微信手机号回调诊断日志（2026-08-25，实际结果）
+
+- 登录页在 `getPhoneNumber` 回调处增加了脱敏诊断日志：只输出回调形态、字段名、`code` 是否存在、`codeLength`、微信 `errMsg`、`errno` 和旧版加密数据标记，不输出动态码、手机号、token、AppSecret 或完整授权 payload。
+- 如果回调包含 `code`，日志会继续标记后端请求开始、成功或失败，并只输出已脱敏的错误消息。
+- 当前微信开发者工具自动化会话无法由 MCP 连接；进程侧的 `wxfilewatcher_x64.exe` 已确认监听当前工作区 `C:\Users\hp\.codex\worktrees\2525\weapp-vite-template`，但未取得真机回调证据。
+
+| 命令 / 检查 | 退出码 | 实际结果 |
+| --- | ---: | --- |
+| `pnpm vitest run tests/unit/platform/event-detail.test.ts` | 0 | 1 个测试文件、5 个测试通过。 |
+| `pnpm typecheck:app` | 0 | Vue 应用类型检查通过。 |
+| `pnpm lint` | 0 | 产品 ESLint 零警告通过；诊断日志使用局部 `no-console` 豁免。 |
+| `pnpm build` | 0 | 微信小程序构建完成，主包 819 KB。 |
+| 生成产物静态检查 | 0 | `dist/pages/login/index.js` 已包含回调、提交、成功和失败诊断日志；vendor 已包含脱敏摘要函数。 |
+| `weapp_devtools_connect` | 超时 | 当前环境未取得可用的微信开发者工具自动化会话，未冒充真机运行时通过。 |
+
+重新编译当前 `dist` 并点击“微信手机号一键登录”后，应以真机控制台的 `[wechat-phone-login] getPhoneNumber callback` 日志作为下一步根因证据。

@@ -8,8 +8,10 @@ interface CheckedDetail extends DetailValue {
 
 interface WechatPhoneDetail {
   code?: unknown
+  encryptedData?: unknown
   errMsg?: unknown
   errno?: unknown
+  iv?: unknown
 }
 
 interface WechatPhoneEvent {
@@ -58,6 +60,50 @@ export function readWechatPhoneCodeDetail(detail: unknown): {
     error: isDenied
       ? '需要授权微信手机号后才能登录'
       : '未获取到微信手机号授权，请重新点击',
+  }
+}
+
+export interface WechatPhoneCodeDiagnostic {
+  shape: 'wrapped' | 'direct' | 'invalid'
+  wrapperKeys: string[]
+  payloadKeys: string[]
+  hasCode: boolean
+  codeLength: number
+  errMsg: string
+  errno: number | string | null
+  hasLegacyEncryptedPayload: boolean
+}
+
+export function summarizeWechatPhoneCodeDetail(detail: unknown): WechatPhoneCodeDiagnostic {
+  const wrapper = isObject(detail) ? detail : null
+  const nestedDetail = wrapper && isObject((wrapper as WechatPhoneEvent).detail)
+    ? (wrapper as WechatPhoneEvent).detail
+    : null
+  const payload = nestedDetail || wrapper
+  const phoneDetail = payload as WechatPhoneDetail | null
+  const code = phoneDetail && typeof phoneDetail.code === 'string'
+    ? phoneDetail.code.trim()
+    : ''
+  const errMsg = phoneDetail && typeof phoneDetail.errMsg === 'string'
+    ? phoneDetail.errMsg.slice(0, 200)
+    : ''
+  const errno = phoneDetail
+    && (typeof phoneDetail.errno === 'number' || typeof phoneDetail.errno === 'string')
+    ? phoneDetail.errno
+    : null
+
+  return {
+    shape: nestedDetail ? 'wrapped' : wrapper ? 'direct' : 'invalid',
+    wrapperKeys: wrapper ? Object.keys(wrapper) : [],
+    payloadKeys: payload ? Object.keys(payload) : [],
+    hasCode: Boolean(code),
+    codeLength: code.length,
+    errMsg,
+    errno,
+    hasLegacyEncryptedPayload: Boolean(
+      phoneDetail
+      && (typeof phoneDetail.encryptedData === 'string' || typeof phoneDetail.iv === 'string'),
+    ),
   }
 }
 
