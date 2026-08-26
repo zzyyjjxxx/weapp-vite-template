@@ -3384,6 +3384,25 @@ current worktree so the new `dist` output is loaded.
 | `pnpm verify:generated-runtime` | 0 | Generated runtime contract verified。 |
 | `pnpm analyze:budget` | 0 | 包体预算检查通过。 |
 
+## 登录原生输入值与校验状态不同步修复（2026-08-26，实际结果）
+
+- 真机截图显示输入框中已有账号和密码，但提交校验仍提示两项为空。
+- 根因为原生微信 `input` 事件传入完整事件对象，值位于 `detail.value` 或 `target.value`；原取值函数只读取已解包对象的 `value`，导致响应式 `username`、`password` 仍为空，而原生输入控件继续显示用户已输入的内容。
+- `readStringDetail` 现在兼容已解包值、`detail.value`、`target.value` 和 `currentTarget.value`，不改变密码掩码或安全键盘逻辑。
+- 本轮没有执行微信开发者工具真机操作；重新编译当前工作区生成的 `dist` 后再验证截图中的登录行为。
+
+| 命令 / 检查 | 退出码 | 实际结果 |
+| --- | ---: | --- |
+| `pnpm exec vitest run tests/unit/platform/event-detail.test.ts`（RED） | 1 | 新增原生事件结构断言按预期失败，确认旧逻辑无法读取 `detail.value`。 |
+| `pnpm exec vitest run tests/unit/platform/event-detail.test.ts`（GREEN） | 0 | 1 个测试文件、5 个测试通过。 |
+| `pnpm test` | 0 | 45 个测试文件、243 个测试通过。 |
+| `pnpm typecheck` | 0 | 应用与 E2E TypeScript 检查通过。 |
+| `pnpm lint` | 0 | 产品 ESLint 零警告通过。 |
+| `pnpm stylelint` | 0 | 样式检查通过。 |
+| `pnpm build` | 0 | 微信小程序构建通过，已重新生成 `dist`。 |
+| `pnpm verify:generated-runtime` | 0 | Generated runtime contract verified。 |
+| `pnpm analyze:budget` | 0 | 包体预算检查通过。 |
+
 ## 登录页账号切换密码键盘兼容修复（2026-08-26，实际结果）
 
 - 定位为登录页使用 TDesign `t-input` 包装微信原生 `<input>` 时，账号文本框切换到密码框会触发 iOS 微信输入框同层状态切换；`always-embed` 默认关闭，首次点击可能只完成焦点/输入层切换，键盘没有立即弹出。

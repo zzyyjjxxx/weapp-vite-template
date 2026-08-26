@@ -13,6 +13,8 @@ import {
 describe('Wevu event detail helpers', () => {
   it('reads a TDesign value from the already-unwrapped detail object', () => {
     expect(readStringDetail({ value: '30' })).toBe('30')
+    expect(readStringDetail({ detail: { value: '13800000000' } })).toBe('13800000000')
+    expect(readStringDetail({ target: { value: 'secret' } })).toBe('secret')
     expect(readStringArrayDetail({ value: ['330203', 42, '330205'] }))
       .toEqual(['330203', '330205'])
     expect(readPickerValueDetail({ value: ['330203'], label: ['海曙区'] }))

@@ -18,16 +18,39 @@ interface WechatPhoneEvent {
   detail?: unknown
 }
 
+interface NativeInputEvent {
+  detail?: unknown
+  target?: unknown
+  currentTarget?: unknown
+}
+
 function isObject(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null
 }
 
-export function readStringDetail(detail: unknown): string {
-  if (!isObject(detail)) {
-    return ''
+function readStringValue(value: unknown): string | undefined {
+  if (!isObject(value)) {
+    return undefined
   }
-  const value = (detail as DetailValue).value
-  return typeof value === 'string' ? value : ''
+  const next = (value as DetailValue).value
+  return typeof next === 'string' ? next : undefined
+}
+
+export function readStringDetail(detail: unknown): string {
+  const event = isObject(detail) ? detail as NativeInputEvent : undefined
+  const candidates = [
+    detail,
+    event?.detail,
+    event?.target,
+    event?.currentTarget,
+  ]
+  for (const candidate of candidates) {
+    const value = readStringValue(candidate)
+    if (value !== undefined) {
+      return value
+    }
+  }
+  return ''
 }
 
 export function readWechatPhoneCodeDetail(detail: unknown): {
