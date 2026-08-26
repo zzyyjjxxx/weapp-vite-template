@@ -39,7 +39,15 @@ for (const config of nativeSlotPageConfigs) {
   )
 }
 assert.match(dispatcher, /return\s+\w+\.detail/)
-assert.match(loginTemplate, /data-wd-change="1"/)
+assert.match(
+  loginTemplate,
+  /<input[^>]*data-testid="username"[^>]*always-embed[^>]*bindinput="__weapp_vite_inline"/,
+)
+assert.match(
+  loginTemplate,
+  /<input[^>]*data-testid="password"[^>]*password[^>]*always-embed[^>]*bindinput="__weapp_vite_inline"/,
+)
+assert.doesNotMatch(loginTemplate, /<t-input\b/)
 assert.doesNotMatch(generatedScripts, /\.detail/)
 assert.doesNotMatch(tdesignWechat, /getSystemInfoSync/)
 assert.doesNotMatch(tdesignUpload, /getSystemInfoSync/)

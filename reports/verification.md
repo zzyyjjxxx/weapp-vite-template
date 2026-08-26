@@ -3730,6 +3730,26 @@ current worktree so the new `dist` output is loaded.
 | `pnpm build` | 0 | 微信小程序构建通过；主包 823 KB。 |
 | `pnpm verify:generated-runtime` | 0 | Generated runtime contract verified。 |
 | `pnpm analyze:budget` | 0 | 包体预算检查通过。 |
+
+## 登录页密码输入一次点击唤起键盘修复（2026-08-26，实际结果）
+
+- 上一版仅给 TDesign `t-input` 增加 `always-embed` 后，用户真机仍需点击两次；本轮移除登录页账号和密码字段的 TDesign 输入组件包装，改用微信原生 `<input>` 节点，避免首次点击停留在自定义组件焦点同步阶段。
+- 密码字段使用原生 `password` 属性并保留 `always-embed`；账号和密码均通过原生 `@input` 回写现有 Wevu Store/表单状态，未修改登录接口、密码校验、微信手机号登录或服务端逻辑。
+- 构建后的登录页 WXML 已确认生成两个直接的原生输入节点，均包含 `bindinput="__weapp_vite_inline"`；密码节点包含 `password`。未执行本轮微信开发者工具实时点击或真机键盘验收，因此静态结果不能替代设备验证。
+
+| 命令 / 检查 | 退出码 | 实际结果 |
+| --- | ---: | --- |
+| `pnpm exec vitest run tests/unit/features/product-navigation.test.ts`（RED） | 1 | 原生输入回归断言按预期失败。 |
+| `pnpm exec vitest run tests/unit/features/product-navigation.test.ts tests/unit/components/land-demand-wizard.test.ts`（GREEN） | 0 | 2 个测试文件、41 个测试通过。 |
+| `pnpm test` | 0 | 45 个测试文件、243 个测试通过。 |
+| `pnpm typecheck:app` | 0 | Vue 应用 TypeScript 检查通过。 |
+| `pnpm typecheck:e2e` | 0 | E2E TypeScript 检查通过。 |
+| `pnpm lint` | 0 | 产品 ESLint 零警告通过。 |
+| `pnpm stylelint` | 0 | 样式检查通过。 |
+| `pnpm build` | 0 | 微信小程序构建完成；主包 830 KB。 |
+| `pnpm verify:generated-runtime` | 0 | Generated runtime contract verified。 |
+| `pnpm analyze:budget` | 0 | 包体预算检查通过。 |
+| 生成登录页 WXML 核对 | 0 | 账号、密码均为原生 `<input>`；密码包含 `password`，未发现 `<t-input>`。 |
 | 生成用地需求组件核对 | 0 | `land-info-step.json` 注册底部弹层依赖；WXML 使用 `placement="bottom"`、临时选项组和确认/取消按钮。 |
 | `git diff --check` | 0 | 无空白错误；仅有 Windows LF→CRLF 转换提示。 |
 

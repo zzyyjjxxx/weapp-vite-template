@@ -147,8 +147,9 @@ describe('land demand wizard component contract', () => {
   it('uses the form typography for login field labels and controls', () => {
     const source = readFileSync('src/pages/login/index.vue', 'utf8')
 
-    expect(source).toMatch(/\.login__field\s*\{[\s\S]*--td-input-vertical-padding:\s*16rpx 32rpx;[\s\S]*--td-input-default-text-color:\s*#\{\$color-text\};/)
     expect(source).toMatch(/\.login__field-label\s*\{[\s\S]*min-height:\s*48rpx;[\s\S]*padding-left:\s*32rpx;[\s\S]*font-size:\s*32rpx;[\s\S]*font-weight:\s*400;[\s\S]*line-height:\s*48rpx;[\s\S]*color:\s*\$color-text;/)
+    expect(source).toMatch(/\.login__input\s*\{[\s\S]*padding:\s*16rpx 32rpx;[\s\S]*border-bottom:\s*1rpx solid \$color-border-soft;/)
+    expect(source).toMatch(/\.login__input-control\s*\{[\s\S]*min-height:\s*48rpx;[\s\S]*font-size:\s*32rpx;[\s\S]*line-height:\s*48rpx;[\s\S]*color:\s*\$color-text;/)
   })
 
   it('enables upload optimizations while retaining the login hero', () => {

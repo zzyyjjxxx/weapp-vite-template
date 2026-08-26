@@ -172,43 +172,41 @@ async function handleWechatPhoneNumber(detail: unknown): Promise<void> {
       <view class="login__field">
         <text class="login__field-label">用户名</text>
         <text v-if="usernameError" class="login__field-error">{{ usernameError }}</text>
-        <t-input
-          data-testid="username"
-          :value="username"
-          :maxlength="32"
-          always-embed
-          status="default"
-          tips=""
-          placeholder="法人手机号/统一社会信用代码"
-          @change="updateUsername"
-        >
-          <template #prefix-icon>
-            <view class="login__input-prefix">
-              <AppIcon class="login__input-icon" name="user-circle" :size="34" />
-            </view>
-          </template>
-        </t-input>
+        <view class="login__input">
+          <view class="login__input-prefix">
+            <AppIcon class="login__input-icon" name="user-circle" :size="34" />
+          </view>
+          <input
+            data-testid="username"
+            class="login__input-control"
+            type="text"
+            :value="username"
+            :maxlength="32"
+            always-embed
+            placeholder="法人手机号/统一社会信用代码"
+            @input="updateUsername"
+          >
+        </view>
       </view>
       <view class="login__field">
         <text class="login__field-label">密码</text>
         <text v-if="passwordError" class="login__field-error">{{ passwordError }}</text>
-        <t-input
-          data-testid="password"
-          type="password"
-          :value="password"
-          :maxlength="64"
-          always-embed
-          status="default"
-          tips=""
-          placeholder="请输入密码"
-          @change="updatePassword"
-        >
-          <template #prefix-icon>
-            <view class="login__input-prefix">
-              <AppIcon class="login__input-icon" name="lock" :size="34" />
-            </view>
-          </template>
-        </t-input>
+        <view class="login__input">
+          <view class="login__input-prefix">
+            <AppIcon class="login__input-icon" name="lock" :size="34" />
+          </view>
+          <input
+            data-testid="password"
+            class="login__input-control"
+            type="text"
+            password
+            :value="password"
+            :maxlength="64"
+            always-embed
+            placeholder="请输入密码"
+            @input="updatePassword"
+          >
+        </view>
       </view>
       <text v-if="errorMessage" class="login__error">
         {{ errorMessage }}
@@ -370,9 +368,6 @@ async function handleWechatPhoneNumber(detail: unknown): Promise<void> {
 }
 
 .login__field {
-  --td-input-vertical-padding: 16rpx 32rpx;
-  --td-input-default-text-color: #{$color-text};
-
   padding: $space-2 0;
 }
 
@@ -406,6 +401,32 @@ async function handleWechatPhoneNumber(detail: unknown): Promise<void> {
   font-size: 24rpx;
   line-height: 1.5;
   color: $color-error;
+}
+
+.login__input {
+  display: flex;
+  align-items: center;
+  padding: 16rpx 32rpx;
+  background: $color-card;
+  border-bottom: 1rpx solid $color-border-soft;
+}
+
+.login__input-control {
+  display: block;
+  flex: 1;
+  min-width: 0;
+  min-height: 48rpx;
+  padding: 0;
+  margin: 0;
+  font-size: 32rpx;
+  line-height: 48rpx;
+  color: $color-text;
+  background: transparent;
+  border: 0;
+}
+
+.login__input-control::placeholder {
+  color: $color-text-placeholder;
 }
 
 .login__submit {
