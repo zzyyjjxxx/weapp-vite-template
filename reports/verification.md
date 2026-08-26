@@ -3384,6 +3384,24 @@ current worktree so the new `dist` output is loaded.
 | `pnpm verify:generated-runtime` | 0 | Generated runtime contract verified。 |
 | `pnpm analyze:budget` | 0 | 包体预算检查通过。 |
 
+## 验证码弹窗手机号脱敏（2026-08-26，实际结果）
+
+- 验证码弹窗仅将手机号第 4–7 位替换为 `*`；例如 `18205744555` 显示为 `182****4555`。
+- 完整手机号仍保留在验证挑战和提交调用中，仅改变界面文案，不影响短信验证或后端校验。
+- 非 11 位字符串保持原样，避免对异常数据进行错误拼接。
+- 未执行微信开发者工具真机视觉验收；需要重新构建并在当前导入的工作区中编译后确认弹窗截图。
+
+| 命令 / 检查 | 退出码 | 实际结果 |
+| --- | ---: | --- |
+| `pnpm exec vitest run tests/unit/features/land-demand-phone.test.ts tests/unit/components/land-demand-review.test.ts` | 0 | 2 个测试文件、7 个测试通过。 |
+| `pnpm test` | 0 | 44 个测试文件、240 个测试通过。 |
+| `pnpm typecheck:app` | 0 | Vue 应用 TypeScript 检查通过。 |
+| `pnpm lint` | 0 | 产品 ESLint 零警告通过。 |
+| `pnpm stylelint` | 0 | 样式检查通过。 |
+| `pnpm build` | 0 | 微信小程序构建通过；主包 830 KB。 |
+| `pnpm verify:generated-runtime` | 0 | Generated runtime contract verified。 |
+| `pnpm analyze:budget` | 0 | 包体预算检查通过。 |
+
 ## 主分支同步与合并（2026-08-26，实际结果）
 
 - 已拉取 `origin/main` 至 `479414b`，当前手机号登录诊断分支从 `3339cfe` 合并主分支。

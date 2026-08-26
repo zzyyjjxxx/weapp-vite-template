@@ -3,6 +3,7 @@ import type { VerificationChallenge } from '../models'
 
 import { computed, onUnmounted, ref, watch } from 'wevu'
 import { readStringDetail } from '@/platform/event-detail'
+import { maskPhoneNumber } from '../phone'
 
 const props = defineProps<{
   visible: boolean
@@ -18,8 +19,9 @@ const emit = defineEmits<{
   submit: []
 }>()
 const challengePhone = computed(() => props.challenge?.phone ?? '')
-const description = computed(() => challengePhone.value
-  ? `已发送至 ${challengePhone.value}`
+const maskedChallengePhone = computed(() => maskPhoneNumber(challengePhone.value))
+const description = computed(() => maskedChallengePhone.value
+  ? `已发送至 ${maskedChallengePhone.value}`
   : '')
 const retryCountdown = ref(0)
 const resendDisabled = computed(() => (

@@ -125,6 +125,8 @@ describe('land demand review', () => {
     expect(source).toContain('t-class="verification-dialog__resend-button"')
     expect(source).toContain('请输入验证码')
     expect(source).toContain('已发送至')
+    expect(source).toContain('import { maskPhoneNumber } from \'../phone\'')
+    expect(source).toContain('const maskedChallengePhone = computed(() => maskPhoneNumber(challengePhone.value))')
     expect(source).not.toContain('验证码已发送至')
     expect(source).toContain('margin-top: $space-2')
     expect(source).toContain('min-height: 38rpx')
