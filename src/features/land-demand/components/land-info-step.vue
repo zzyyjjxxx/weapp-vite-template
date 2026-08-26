@@ -8,6 +8,7 @@ import { LAND_TYPE_OPTIONS } from '../dictionaries/land-types'
 import { EXPECT_PARK_OPTIONS, PARK_OPTIONS } from '../dictionaries/parks'
 import { useInvalidFieldScroll } from '../invalid-field-scroll'
 import { normalizeFieldErrorMessage } from '../validation'
+import { selectDeployPark } from '../visibility'
 
 const props = defineProps<{ form: LandDemandForm, errors?: readonly FieldError[] | null, scrollRequest: number, active: boolean }>()
 const emit = defineEmits<{ change: [patch: Partial<LandDemandForm>] }>()
@@ -29,6 +30,8 @@ useInvalidFieldScroll(() => props.errors ?? [], () => props.scrollRequest, {
 
 const yesNoOptions = ['是', '否'] as const
 const expectTimeVisible = ref(false)
+const deployParkVisible = ref(false)
+const deployParkDraft = ref<string[]>([])
 const parkOptions = PARK_OPTIONS
 const expectParkOptions = EXPECT_PARK_OPTIONS
 const landTypeOptions = LAND_TYPE_OPTIONS
@@ -52,7 +55,11 @@ function changeDeployChoice(detail: unknown): void {
 }
 
 function changeDeployParks(detail: unknown): void {
-  emit('change', { deploy_park: readStringArrayDetail(detail) })
+  const next = readStringArrayDetail(detail)
+  const current = deployParkDraft.value
+  const changed = next.find(value => !current.includes(value))
+    ?? current.find(value => !next.includes(value))
+  deployParkDraft.value = changed ? selectDeployPark(current, changed) : next
 }
 
 function changeSpecialUse(detail: unknown): void {
@@ -73,6 +80,25 @@ function changeExpectTime(detail: unknown): void {
     emit('change', { expect_time: value })
   }
   closeExpectTime()
+}
+
+function openDeployParkSelector(): void {
+  deployParkDraft.value = [...props.form.deploy_park]
+  deployParkVisible.value = true
+}
+
+function closeDeployParkSelector(): void {
+  deployParkVisible.value = false
+  deployParkDraft.value = [...props.form.deploy_park]
+}
+
+function handleDeployParkVisibleChange(): void {
+  closeDeployParkSelector()
+}
+
+function confirmDeployParks(): void {
+  emit('change', { deploy_park: [...deployParkDraft.value] })
+  deployParkVisible.value = false
 }
 </script>
 
@@ -133,7 +159,7 @@ function changeExpectTime(detail: unknown): void {
         t-class-note="field-selector__note"
         arrow
         required
-        @tap="openExpectTime"
+        @click="openExpectTime"
       >
         <template #description>
           <text v-if="fieldError('expect_time')" class="field__error field__error--inside-cell">{{ fieldError('expect_time') }}</text>
@@ -169,22 +195,66 @@ function changeExpectTime(detail: unknown): void {
         </template>
       </SinglePicker>
     </view>
-    <view v-if="props.form.is_deploy === '是'" id="deploy-park-field" data-testid="deploy-park-field" class="field field--multi">
-      <view class="field__label"><text>可调剂园区</text><text class="field__required">*</text></view>
-      <text v-if="fieldError('deploy_park')" class="field__error field__error--before-control">{{ fieldError('deploy_park') }}</text>
-      <text
-        v-if="props.form.deploy_park.length > 0"
-        data-testid="deploy-park-selection"
-        class="field__selection"
-      >
-        {{ selectedParkNames() }}
-      </text>
-      <t-checkbox-group
+    <view v-if="props.form.is_deploy === '是'" id="deploy-park-field" data-testid="deploy-park-field" class="field field--selector">
+      <t-cell
         data-testid="deploy-park"
-        :value="props.form.deploy_park"
-        :options="parkOptions"
-        @change="changeDeployParks"
-      />
+        title="可调剂园区"
+        :note="selectedParkNames() || '请选择园区'"
+        t-class-center="field-selector__center"
+        t-class-note="field-selector__note deploy-park-cell__note"
+        required
+        arrow
+        @click="openDeployParkSelector"
+      >
+        <template #description>
+          <text v-if="fieldError('deploy_park')" class="field__error field__error--inside-cell">{{ fieldError('deploy_park') }}</text>
+        </template>
+      </t-cell>
+      <t-popup
+        data-testid="deploy-park-popup"
+        :visible="deployParkVisible"
+        placement="bottom"
+        :close-on-overlay-click="true"
+        @visible-change="handleDeployParkVisibleChange"
+      >
+        <view class="deploy-park-popup">
+          <view class="deploy-park-popup__header">
+            <t-button
+              data-testid="deploy-park-cancel"
+              t-class="deploy-park-popup__action"
+              theme="default"
+              variant="text"
+              size="small"
+              @tap="closeDeployParkSelector"
+            >
+              取消
+            </t-button>
+            <t-button
+              data-testid="deploy-park-confirm"
+              t-class="deploy-park-popup__action"
+              theme="primary"
+              variant="text"
+              size="small"
+              @tap="confirmDeployParks"
+            >
+              确定
+            </t-button>
+          </view>
+          <view class="deploy-park-popup__intro">
+            <text class="deploy-park-popup__title">选择可调剂园区</text>
+            <text class="deploy-park-popup__hint">可多选，选择宁波市后将自动取消其他区域</text>
+          </view>
+          <scroll-view class="deploy-park-popup__options" scroll-y>
+            <t-checkbox-group
+              data-testid="deploy-park-options"
+              :value="deployParkDraft"
+              :options="parkOptions"
+              borderless
+              @change="changeDeployParks"
+            />
+          </scroll-view>
+        </view>
+      </t-popup>
     </view>
 
     <view id="deploy-height-field" data-testid="deploy-height-field" class="field field--control">
@@ -246,3 +316,71 @@ function changeExpectTime(detail: unknown): void {
     </view>
   </view>
 </template>
+
+<style lang="scss">
+@use '@/styles/tokens' as *;
+
+.deploy-park-cell__note {
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.deploy-park-popup {
+  --td-checkbox-checked-color: #{$color-primary};
+
+  box-sizing: border-box;
+  width: 100%;
+  overflow: hidden;
+}
+
+.deploy-park-popup__header {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 96rpx;
+  padding: 16rpx $space-3;
+  border-bottom: 1rpx solid $color-border-soft;
+}
+
+.deploy-park-popup__action {
+  box-sizing: border-box;
+  width: 120rpx;
+  min-width: 120rpx;
+  padding-right: 0;
+  padding-left: 0;
+}
+
+.deploy-park-popup__title {
+  display: block;
+  font-size: 30rpx;
+  font-weight: 700;
+  line-height: 44rpx;
+  color: $color-text;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.deploy-park-popup__intro {
+  box-sizing: border-box;
+  padding: 20rpx $space-3 8rpx;
+}
+
+.deploy-park-popup__hint {
+  display: block;
+  margin-top: 8rpx;
+  font-size: 24rpx;
+  line-height: 36rpx;
+  color: $color-text-secondary;
+}
+
+.deploy-park-popup__options {
+  box-sizing: border-box;
+  width: 100%;
+  max-height: 60vh;
+  padding: 0 $space-3 $space-3;
+}
+</style>

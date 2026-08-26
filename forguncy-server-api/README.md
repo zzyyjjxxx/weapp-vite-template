@@ -114,8 +114,11 @@ parsing as an oracle.
 
 The getinfo route resolves the enterprise profile from `m_preliminary_list`
 and joins the county name through `m_preliminary_list.county` to
-`yj_regioninfo.id`. It also reads the saved enterprise phone from
-`landusedemand_info.phone`. It returns these five fields:
+`yj_regioninfo.id`. It also joins `m_preliminary_list.region` to the same
+region table and returns the resolved Chinese town/street name as
+`region_name`. The original region code remains in `region` for identity
+ownership. It also reads the saved enterprise phone from
+`landusedemand_info.phone`. It returns these six fields:
 
 ```json
 {
@@ -123,6 +126,7 @@ and joins the county name through `m_preliminary_list.county` to
   "creditcode": "<credit-code>",
   "county": "<county-name>",
   "region": "<township-or-region>",
+  "region_name": "<township-or-region-name>",
   "phone": "<saved-phone-or-empty-string>"
 }
 ```
@@ -135,15 +139,16 @@ never updates internal columns.
 
 The three land-demand routes operate on the enterprise's filing record in
 `landusedemand_info`, scoped by the access token identity. The write JSON
-accepts exactly the 23 approved writable fields; identity, audit, and internal
+accepts exactly the 25 approved writable fields; identity, audit, and internal
 property names (for example `id`, `updatetime`, `updateuser`,
 `region_remark`, `county_isrecommend`, `reviewstatus`, and
 `review_opinion`) are rejected with `400 invalid_request` before any
 persistence work.
 
 `landusedemand` is required and must be `1` (submit) or `2` (draft). All
-remaining fields are optional draft values; the existing validation layer
-enforces the conditional rules, decimal precision, and units (万元 for
+remaining fields are optional draft values; `tax_year` and `tax_annex` are
+required when `landusedemand=1`. The existing validation layer enforces the
+conditional rules, decimal precision, and units (万元 for
 `investment`, `pred_ys`, `pred_tax`, `pred_rdex`; 万元/吨标煤 for
 `pred_unitenergy`) when a record is submitted.
 
@@ -188,6 +193,8 @@ Automation date serial.
   "project_hydm": "C3990",
   "projectdata": "Synthetic project",
   "region": "330212000000",
+  "tax_annex": "tax-proof.pdf",
+  "tax_year": 500000.000005,
   "updatetime": "46240.5242592593"
 }
 ```
@@ -218,7 +225,9 @@ Automation date serial.
   "pred_unitenergy": 400.000004,
   "pred_ys": 100.000001,
   "project_hydm": "C3990",
-  "projectdata": "Synthetic project"
+  "projectdata": "Synthetic project",
+  "tax_annex": "tax-proof.pdf",
+  "tax_year": 500000.000005
 }
 ```
 

@@ -7,8 +7,12 @@ describe('land-demand visual system', () => {
     const source = readFileSync('src/pages/login/index.vue', 'utf8')
 
     expect(source).toContain('/assets/land-planning-hero.png')
-    expect(source).toContain('企业用地需求在线填报服务')
-    expect(source).toContain('placeholder="请输入法人手机号或统一社会信用代码"')
+    expect(source).toContain('ENTERPRISE LAND DEMAND FILING SERVICE')
+    expect(source).toContain('<text class="login__brand-name">企业用地需求填报服务</text>')
+    expect(source).toContain('<text class="login__field-label">用户名</text>')
+    expect(source).toContain('placeholder="法人手机号/统一社会信用代码"')
+    expect(source).not.toContain('login__subline')
+    expect(source).not.toContain('企业用地需求在线填报服务')
     expect(source).not.toContain('demo / demo123')
     expect(source).not.toContain('立即注册')
     expect(source).not.toContain('忘记密码')
@@ -41,6 +45,8 @@ describe('land-demand visual system', () => {
     const shell = readFileSync('src/components/ui/page-shell/index.vue', 'utf8')
 
     expect(home).not.toContain('landPlanningHero')
+    expect(home).toContain('<text class="home__brand-name">企业用地需求服务</text>')
+    expect(home).toContain('<text class="home__workspace-title">企业服务工作台</text>')
     expect(home).toContain('stepNumbers')
     expect(home).toContain('home__step--active')
     expect(home).toContain('home__step--completed')

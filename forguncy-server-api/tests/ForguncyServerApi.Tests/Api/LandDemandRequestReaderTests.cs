@@ -30,6 +30,8 @@ public sealed class LandDemandRequestReaderTests
             "\"pred_tax\":200.000002," +
             "\"pred_rdex\":300.000003," +
             "\"pred_unitenergy\":400.000004," +
+            "\"tax_year\":500000.000005," +
+            "\"tax_annex\":\"tax-proof.pdf\"," +
             "\"projectdata\":\"Synthetic project\"," +
             "\"contact\":\"Synthetic Contact\"," +
             "\"office\":\"Synthetic Office\"," +
@@ -56,6 +58,8 @@ public sealed class LandDemandRequestReaderTests
         Assert.Equal(200.000002m, result.PredTax);
         Assert.Equal(300.000003m, result.PredRdex);
         Assert.Equal(400.000004m, result.PredUnitenergy);
+        Assert.Equal(500000.000005m, result.TaxYear);
+        Assert.Equal("tax-proof.pdf", result.TaxAnnex);
         Assert.Equal("Synthetic project", result.Projectdata);
         Assert.Equal("Synthetic Contact", result.Contact);
         Assert.Equal("Synthetic Office", result.Office);

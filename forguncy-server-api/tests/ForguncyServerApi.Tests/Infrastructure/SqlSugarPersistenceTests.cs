@@ -78,6 +78,31 @@ public sealed class SqlSugarPersistenceTests
     }
 
     [Fact]
+    public void Enterprise_region_name_lookup_targets_yj_regioninfo_by_region_id()
+    {
+        using var client = AuthSqlSugarClientFactory.Create("Server=localhost;Database=synthetic;User=root;Password=synthetic;");
+
+        var buildRegionNameLookupQuery = typeof(EnterpriseRepository).GetMethod(
+            "BuildRegionNameLookupQuery",
+            BindingFlags.NonPublic | BindingFlags.Static);
+        Assert.NotNull(buildRegionNameLookupQuery);
+
+        var query = buildRegionNameLookupQuery!.Invoke(null, new object[] { client, "330212005" });
+        Assert.NotNull(query);
+        var toSql = query!.GetType().GetMethod("ToSql", Type.EmptyTypes);
+        Assert.NotNull(toSql);
+        var sqlResult = toSql!.Invoke(query, null);
+        Assert.NotNull(sqlResult);
+        var keyProperty = sqlResult!.GetType().GetProperty("Key");
+        Assert.NotNull(keyProperty);
+        var sql = Assert.IsType<string>(keyProperty!.GetValue(sqlResult));
+
+        Assert.Contains("yj_regioninfo", sql, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("id", sql, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("name", sql, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
     public void Enterprise_query_joins_regioninfo_by_county_and_filters_by_creditCode_and_scale()
     {
         using var client = AuthSqlSugarClientFactory.Create("Server=localhost;Database=synthetic;User=root;Password=synthetic;");
@@ -183,6 +208,8 @@ public sealed class SqlSugarPersistenceTests
         AssertLandDemandColumn(nameof(LandDemandRecord.PredTax), "pred_tax");
         AssertLandDemandColumn(nameof(LandDemandRecord.PredRdex), "pred_rdex");
         AssertLandDemandColumn(nameof(LandDemandRecord.PredUnitenergy), "pred_unitenergy");
+        AssertLandDemandColumn(nameof(LandDemandRecord.TaxYear), "tax_year");
+        AssertLandDemandColumn(nameof(LandDemandRecord.TaxAnnex), "tax_annex");
         AssertLandDemandColumn(nameof(LandDemandRecord.Projectdata), "projectdata");
         AssertLandDemandColumn(nameof(LandDemandRecord.IsFinancing), "is_financing");
         AssertLandDemandColumn(nameof(LandDemandRecord.FinancingMoney), "financing_money");
@@ -241,6 +268,8 @@ public sealed class SqlSugarPersistenceTests
             PredTax = 800m,
             PredRdex = 300m,
             PredUnitenergy = 15m,
+            TaxYear = 1200000m,
+            TaxAnnex = "tax-proof.pdf",
             Projectdata = "Build a new production line.",
             Contact = "Alice",
             Office = "General Manager",

@@ -33,6 +33,8 @@ describe('land demand wizard component contract', () => {
       'pred-tax',
       'pred-rdex',
       'pred-unitenergy',
+      'tax-year',
+      'tax-annex',
       'projectdata',
       'contact',
       'office',
@@ -41,15 +43,82 @@ describe('land demand wizard component contract', () => {
       expect(sources).toContain(`data-testid="${id}"`)
     }
     expect(sources).toMatch(/<t-(input|radio-group|checkbox-group|cascader|picker)/)
+    expect(sources).toContain('<t-upload')
     expect(sources).not.toContain('<t-radio')
     expect(readFileSync('src/components/ui/single-picker/index.vue', 'utf8')).toContain('<t-picker')
   })
 
-  it('keeps the multi-park selector as a TDesign checkbox list', () => {
+  it('shows multi-park options in a bottom popup with draft confirmation', () => {
     const landInfo = readFileSync(`${componentRoot}/land-info-step.vue`, 'utf8')
 
+    expect(landInfo).toContain('<t-popup')
+    expect(landInfo).toContain('placement="bottom"')
+    expect(landInfo).toContain(':visible="deployParkVisible"')
+    expect(landInfo).toContain('data-testid="deploy-park-options"')
+    expect(landInfo).toContain(':note="selectedParkNames() || \'请选择园区\'"')
+    expect(landInfo).toContain('t-class-note="field-selector__note deploy-park-cell__note"')
+    expect(landInfo).toContain('class="deploy-park-popup__intro"')
+    expect(landInfo).toContain('@click="openDeployParkSelector"')
+    expect(landInfo).toContain('@tap="confirmDeployParks"')
+    expect(landInfo).toContain('@tap="closeDeployParkSelector"')
+    expect(landInfo).toContain('@visible-change="handleDeployParkVisibleChange"')
+    expect(landInfo).toContain('const deployParkDraft = ref<string[]>([])')
+    expect(landInfo).toContain('selectDeployPark')
     expect(landInfo).toContain('<t-checkbox-group')
     expect(landInfo).not.toContain('<MultiPicker')
+  })
+
+  it('keeps the selected park summary on one line with selector value color', () => {
+    const landInfo = readFileSync(`${componentRoot}/land-info-step.vue`, 'utf8')
+
+    expect(landInfo).toMatch(/\.deploy-park-cell__note\s*\{[\s\S]*text-overflow:\s*ellipsis;[\s\S]*white-space:\s*nowrap;/)
+    expect(landInfo).toMatch(/\.deploy-park-popup__title\s*\{[\s\S]*white-space:\s*nowrap;/)
+    expect(landInfo).not.toMatch(/\.deploy-park-cell__note\s*\{[^}]*color:/)
+  })
+
+  it('commits the complete park snapshot from the popup', () => {
+    const page = readFileSync('src/pages/land-demand/index.vue', 'utf8')
+
+    expect(page).toContain('const deployParks = next.includes(\'330200\') ? [\'330200\'] : [...next]')
+    expect(page).toContain('deploy_park: deployParks')
+    expect(page).not.toContain('normalizeDeployParkSnapshot')
+    expect(page).not.toContain('deploy_park: changed ? selectDeployPark(current, changed) : [...next]')
+  })
+
+  it('listens to TDesign cell click events for selector entry points', () => {
+    const landInfo = readFileSync(`${componentRoot}/land-info-step.vue`, 'utf8')
+    const projectInfo = readFileSync(`${componentRoot}/project-info-step.vue`, 'utf8')
+    const singlePicker = readFileSync('src/components/ui/single-picker/index.vue', 'utf8')
+
+    expect(landInfo).toContain('@click="openExpectTime"')
+    expect(projectInfo).toContain('@click="openIndustrySelector"')
+    expect(singlePicker).toContain('@click="open"')
+  })
+
+  it('uses a visible TDesign upload card for the required tax certificate', () => {
+    const source = readFileSync(`${componentRoot}/basic-info-step.vue`, 'utf8')
+
+    expect(source).toContain('theme="grid"')
+    expect(source).toContain(':grid-config="{ column: 4, width: 160, height: 160 }"')
+    expect(source).toMatch(/\.field--upload\s*\{[\s\S]*padding-right:\s*32rpx;[\s\S]*padding-left:\s*32rpx;/)
+    expect(source).toMatch(/\.field--upload > \.field__error--before-control\s*\{[\s\S]*padding-right:\s*0;[\s\S]*padding-left:\s*0;/)
+    expect(source).not.toContain('add-content="选择完税证明文件"')
+    expect(source).toContain('最近年度税收（元）</text><text class="field__required">*</text>')
+    expect(source).toContain('完税证明</text><text class="field__required">*</text>')
+  })
+
+  it('uses the requested project content placeholder without changing the field styling', () => {
+    const source = readFileSync(`${componentRoot}/project-info-step.vue`, 'utf8')
+
+    expect(source).toContain('placeholder="项目拟新增**、**等设备，采用***的生产工艺，形成年产**件（套、台）的**（主要产品）的生产能力。"')
+  })
+
+  it('keeps enterprise region display separate from the persisted region code', () => {
+    const source = readFileSync(`${componentRoot}/basic-info-step.vue`, 'utf8')
+    const page = readFileSync('src/pages/land-demand/index.vue', 'utf8')
+
+    expect(source).toContain('props.regionName || props.form.region')
+    expect(page).toContain(':region-name="regionName"')
   })
 
   it('uses TDesign title metrics for custom input labels', () => {

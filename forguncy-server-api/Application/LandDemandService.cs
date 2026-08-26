@@ -165,6 +165,8 @@ public sealed class LandDemandService
         target.PredTax = request.PredTax;
         target.PredRdex = request.PredRdex;
         target.PredUnitenergy = request.PredUnitenergy;
+        target.TaxYear = request.TaxYear;
+        target.TaxAnnex = request.TaxAnnex;
         target.Projectdata = request.Projectdata;
         target.Contact = request.Contact;
         target.Office = request.Office;
@@ -200,6 +202,8 @@ public sealed class LandDemandService
             PredTax = record.PredTax,
             PredRdex = record.PredRdex,
             PredUnitenergy = record.PredUnitenergy,
+            TaxYear = record.TaxYear,
+            TaxAnnex = record.TaxAnnex,
             Projectdata = record.Projectdata,
             Contact = record.Contact,
             Office = record.Office,

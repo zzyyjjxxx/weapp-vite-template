@@ -25,6 +25,7 @@ export interface EnterpriseProfile {
   creditcode: string
   county: string
   region: string
+  regionName?: string
   contact: string
   office: string
   phone: string
@@ -35,6 +36,7 @@ export interface EnterpriseInfo {
   creditcode: string
   county: string
   region: string
+  regionName?: string
   phone?: string
 }
 

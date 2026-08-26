@@ -97,6 +97,8 @@ public sealed class LandDemandRepository : ILandDemandRepository
                 PredTax = request.PredTax,
                 PredRdex = request.PredRdex,
                 PredUnitenergy = request.PredUnitenergy,
+                TaxYear = request.TaxYear,
+                TaxAnnex = request.TaxAnnex,
                 Projectdata = request.Projectdata,
                 Contact = request.Contact,
                 Office = request.Office,

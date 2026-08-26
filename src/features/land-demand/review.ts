@@ -27,7 +27,15 @@ function unit(value: string, suffix: string): string {
   return value ? `${value}${suffix}` : '未填写'
 }
 
-export function buildReviewGroups(form: LandDemandForm): ReviewGroup[] {
+function annexName(value: string): string {
+  if (!value) {
+    return '未上传'
+  }
+
+  return value.split(/[\\/]/).pop() || value
+}
+
+export function buildReviewGroups(form: LandDemandForm, regionName = ''): ReviewGroup[] {
   const landItems: ReviewItem[] = [
     { field: 'area', label: '用地面积', value: unit(form.area, '亩') },
     { field: 'building_area', label: '项目建筑面积', value: unit(form.building_area, '平方米') },
@@ -77,7 +85,9 @@ export function buildReviewGroups(form: LandDemandForm): ReviewGroup[] {
         { field: 'businessname', label: '企业名称', value: text(form.businessname) },
         { field: 'creditcode', label: '信用代码', value: text(form.creditcode) },
         { field: 'county', label: '所属区县', value: text(form.county) },
-        { field: 'region', label: '所属乡镇', value: text(form.region) },
+        { field: 'region', label: '所属镇街', value: text(regionName || form.region) },
+        { field: 'tax_year', label: '最近年度税收', value: unit(form.tax_year, '元') },
+        { field: 'tax_annex', label: '完税证明', value: annexName(form.tax_annex) },
       ],
     },
     { step: 2, title: '用地需求', items: landItems },

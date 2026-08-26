@@ -172,19 +172,19 @@ async function logout(): Promise<void> {
     <view class="page-shell__glow page-shell__glow--left" />
     <view class="page-shell__glow page-shell__glow--right" />
     <view class="page-shell__content">
-      <view class="page-shell__header">
-        <view class="page-shell__heading">
-          <view class="page-shell__icon-wrap">
+      <view class="page-shell__header home__header">
+        <view class="home__brand">
+          <view class="home__icon-wrap">
             <AppIcon
-              class="page-shell__icon"
+              class="home__icon"
               name="home"
               :size="40"
               weight="Filled"
             />
           </view>
-          <view class="page-shell__heading-copy">
-            <text class="page-shell__eyebrow">企业用地需求服务</text>
-            <text class="page-shell__title">企业服务工作台</text>
+          <view class="home__brand-copy">
+            <text class="home__brand-name">企业用地需求服务</text>
+            <text class="home__workspace-title">企业服务工作台</text>
           </view>
         </view>
         <view class="page-shell__actions">
@@ -361,7 +361,11 @@ async function logout(): Promise<void> {
   padding: $space-2 0 $space-4;
 }
 
-.page-shell__heading {
+.home__header {
+  padding-bottom: $space-3;
+}
+
+.home__brand {
   display: flex;
   flex: 1;
   align-items: center;
@@ -373,11 +377,11 @@ async function logout(): Promise<void> {
   margin-left: $space-2;
 }
 
-.page-shell__icon {
+.home__icon {
   filter: brightness(0) invert(1);
 }
 
-.page-shell__icon-wrap {
+.home__icon-wrap {
   display: flex;
   flex: 0 0 auto;
   align-items: center;
@@ -391,26 +395,31 @@ async function logout(): Promise<void> {
   box-shadow: $shadow-button;
 }
 
-.page-shell__heading-copy {
+.home__brand-copy {
   flex: 1;
   min-width: 0;
 }
 
-.page-shell__eyebrow {
+.home__brand-name,
+.home__workspace-title {
   display: block;
-  margin-bottom: 4rpx;
-  font-size: 20rpx;
-  font-weight: 600;
-  color: $color-primary;
-  letter-spacing: 2rpx;
 }
 
-.page-shell__title {
-  display: block;
-  font-size: 40rpx;
-  font-weight: 700;
-  line-height: 1.25;
-  color: $color-text;
+.home__brand-name {
+  font-size: 38rpx;
+  font-weight: 800;
+  line-height: 1.2;
+  color: $color-primary-dark;
+  letter-spacing: 1rpx;
+}
+
+.home__workspace-title {
+  margin-top: 6rpx;
+  font-size: 23rpx;
+  font-weight: 500;
+  line-height: 1.35;
+  color: $color-text-secondary;
+  letter-spacing: 1rpx;
 }
 
 .page-shell__body {

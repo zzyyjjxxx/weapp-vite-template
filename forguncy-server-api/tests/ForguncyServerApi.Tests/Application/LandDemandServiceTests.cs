@@ -51,6 +51,8 @@ public sealed class LandDemandServiceTests
                 "ProjectHydm",
                 "Projectdata",
                 "Region",
+                "TaxAnnex",
+                "TaxYear",
                 "Updatetime"
             },
             propertyNames);
@@ -83,6 +85,8 @@ public sealed class LandDemandServiceTests
             PredTax = 800m,
             PredRdex = 300m,
             PredUnitenergy = 15m,
+            TaxYear = 1200000m,
+            TaxAnnex = "tax-proof.pdf",
             Projectdata = "Build a new production line.",
             Contact = "Alice",
             Office = "General Manager",
@@ -128,6 +132,8 @@ public sealed class LandDemandServiceTests
                 "project_hydm",
                 "projectdata",
                 "region",
+                "tax_annex",
+                "tax_year",
                 "updatetime"
             },
             propertyNames);
@@ -452,6 +458,8 @@ public sealed class LandDemandServiceTests
             PredTax = 800m,
             PredRdex = 300m,
             PredUnitenergy = 15m,
+            TaxYear = 1200000m,
+            TaxAnnex = "tax-proof.pdf",
             Projectdata = "Build a new production line.",
             Contact = "Alice",
             Office = "General Manager",
@@ -489,6 +497,8 @@ public sealed class LandDemandServiceTests
             PredTax = 800m,
             PredRdex = 300m,
             PredUnitenergy = 15m,
+            TaxYear = 1200000m,
+            TaxAnnex = "tax-proof.pdf",
             Projectdata = "Build a new production line.",
             Contact = "Alice",
             Office = "General Manager",
@@ -596,6 +606,8 @@ public sealed class LandDemandServiceTests
             CurrentRecord.PredTax = request.PredTax;
             CurrentRecord.PredRdex = request.PredRdex;
             CurrentRecord.PredUnitenergy = request.PredUnitenergy;
+            CurrentRecord.TaxYear = request.TaxYear;
+            CurrentRecord.TaxAnnex = request.TaxAnnex;
             CurrentRecord.Projectdata = request.Projectdata;
             CurrentRecord.Contact = request.Contact;
             CurrentRecord.Office = request.Office;
@@ -632,6 +644,8 @@ public sealed class LandDemandServiceTests
                 PredTax = record.PredTax,
                 PredRdex = record.PredRdex,
                 PredUnitenergy = record.PredUnitenergy,
+                TaxYear = record.TaxYear,
+                TaxAnnex = record.TaxAnnex,
                 Projectdata = record.Projectdata,
                 IsFinancing = record.IsFinancing,
                 FinancingMoney = record.FinancingMoney,

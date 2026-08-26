@@ -27,6 +27,8 @@ const validForm: LandDemandForm = {
   pred_tax: '100',
   pred_rdex: '200',
   pred_unitenergy: '3',
+  tax_year: '1200000',
+  tax_annex: 'tax-proof.pdf',
   projectdata: '建设智能机器人生产线',
   contact: '张示例',
   office: '法定代表人',

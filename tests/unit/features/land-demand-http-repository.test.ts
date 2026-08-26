@@ -29,6 +29,8 @@ const form: LandDemandForm = {
   pred_tax: '100',
   pred_rdex: '200',
   pred_unitenergy: '3',
+  tax_year: '1200000.50',
+  tax_annex: 'tax-proof.pdf',
   projectdata: 'Project details',
   contact: 'Contact',
   office: 'Office',
@@ -122,6 +124,8 @@ describe('HTTP land-demand repository', () => {
       is_specialuse: '0',
       building_area: 10000,
       investment: 1000.5,
+      tax_year: 1200000.5,
+      tax_annex: 'tax-proof.pdf',
       landusedemand: '2',
       updatetime: '46244.5',
     })
@@ -143,6 +147,8 @@ describe('HTTP land-demand repository', () => {
       area: '30',
       building_area: 10000,
       investment: 1000.5,
+      tax_year: 1200000.5,
+      tax_annex: 'tax-proof.pdf',
       deploy_park: '330203',
       landusedemand: '2',
     })
@@ -152,6 +158,8 @@ describe('HTTP land-demand repository', () => {
     expect(body).not.toHaveProperty('region')
     expect(record.building_area).toBe('10000')
     expect(record.investment).toBe('1000.5')
+    expect(record.tax_year).toBe('1200000.5')
+    expect(record.tax_annex).toBe('tax-proof.pdf')
     expect(record.updatetime).toBe('2026-08-10T12:00:00')
     expect(record.is_deploy).toBe('是')
     expect(record.is_specialuse).toBe('否')

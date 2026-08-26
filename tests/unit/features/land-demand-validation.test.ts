@@ -32,6 +32,8 @@ const validForm: LandDemandForm = {
   pred_tax: '100',
   pred_rdex: '200',
   pred_unitenergy: '3',
+  tax_year: '1200000',
+  tax_annex: 'tax-proof.pdf',
   projectdata: '项目建设内容',
   contact: '张三',
   office: '总经理',
@@ -54,6 +56,8 @@ describe('land demand validation', () => {
       'region',
       'businessname',
       'creditcode',
+      'tax_year',
+      'tax_annex',
     ])
   })
 
@@ -113,6 +117,7 @@ describe('land demand validation', () => {
       'pred_tax',
       'pred_rdex',
       'pred_unitenergy',
+      'tax_year',
     ] as const) {
       expect(validateDraft({ ...validForm, [field]: '99999999999999.99' }))
         .not
@@ -137,6 +142,12 @@ describe('land demand validation', () => {
     const errors = validateSubmission({ ...validForm, pred_rdex: '', pred_unitenergy: '' })
 
     expect(errors.map(error => error.field)).toEqual(expect.arrayContaining(['pred_rdex', 'pred_unitenergy']))
+  })
+
+  it('requires the recent tax amount and tax certificate for submission', () => {
+    const errors = validateSubmission({ ...validForm, tax_year: '', tax_annex: '' })
+
+    expect(errors.map(error => error.field)).toEqual(expect.arrayContaining(['tax_year', 'tax_annex']))
   })
 
   it('requires the remaining required values and accepts unlimited project content', () => {

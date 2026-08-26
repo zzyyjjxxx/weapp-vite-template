@@ -49,6 +49,8 @@ public static class LandDemandValidation
             RequireDecimal(errors, "pred_tax", request.PredTax);
             RequireDecimal(errors, "pred_rdex", request.PredRdex);
             RequireDecimal(errors, "pred_unitenergy", request.PredUnitenergy);
+            RequireDecimal(errors, "tax_year", request.TaxYear);
+            RequireString(errors, "tax_annex", request.TaxAnnex);
             RequireString(errors, "projectdata", request.Projectdata);
             RequireString(errors, "contact", request.Contact);
             RequireString(errors, "phone", request.Phone);
@@ -64,6 +66,7 @@ public static class LandDemandValidation
         ValidateDecimal(errors, "pred_rdex", request.PredRdex, 14, 6);
         ValidateDecimal(errors, "pred_ys", request.PredYs, 14, 6);
         ValidateDecimal(errors, "pred_unitenergy", request.PredUnitenergy, 14, 6);
+        ValidateDecimal(errors, "tax_year", request.TaxYear, 14, 6);
 
         if (isSubmitted && IsAffirmative(request.IsDeploy) && string.IsNullOrWhiteSpace(request.DeployPark))
         {

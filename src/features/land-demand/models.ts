@@ -25,6 +25,8 @@ export interface LandDemandForm {
   pred_tax: string
   pred_rdex: string
   pred_unitenergy: string
+  tax_year: string
+  tax_annex: string
   projectdata: string
   contact: string
   office: string

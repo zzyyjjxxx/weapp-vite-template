@@ -36,6 +36,16 @@ describe('land demand form defaults', () => {
     expect(form.deploy_park).toEqual(['330203', '330205'])
   })
 
+  it('restores the tax fields from a saved record', () => {
+    expect(createLandDemandForm(enterprise, {
+      tax_year: '1200000',
+      tax_annex: 'tax-proof.pdf',
+    })).toMatchObject({
+      tax_year: '1200000',
+      tax_annex: 'tax-proof.pdf',
+    })
+  })
+
   it('does not restore removed financing fields from a legacy record', () => {
     const legacyRecord = {
       is_financing: '',

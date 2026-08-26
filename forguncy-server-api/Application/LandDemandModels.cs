@@ -22,6 +22,8 @@ public sealed record LandDemandWriteRequest
     public decimal? PredTax { get; init; }
     public decimal? PredRdex { get; init; }
     public decimal? PredUnitenergy { get; init; }
+    public decimal? TaxYear { get; init; }
+    public string? TaxAnnex { get; init; }
     public string? Projectdata { get; init; }
     public string? Contact { get; init; }
     public string? Office { get; init; }
@@ -41,6 +43,7 @@ public sealed record LandDemandWriteRequest
             ProjectHydm = Normalize(ProjectHydm),
             Keyindustry = Normalize(Keyindustry),
             Futureindustry = Normalize(Futureindustry),
+            TaxAnnex = Normalize(TaxAnnex),
             Projectdata = Normalize(Projectdata),
             Contact = Normalize(Contact),
             Office = Normalize(Office),
@@ -119,6 +122,12 @@ public sealed record LandDemandResponse
 
     [JsonProperty("pred_unitenergy")]
     public decimal? PredUnitenergy { get; init; }
+
+    [JsonProperty("tax_year")]
+    public decimal? TaxYear { get; init; }
+
+    [JsonProperty("tax_annex")]
+    public string? TaxAnnex { get; init; }
 
     [JsonProperty("projectdata")]
     public string? Projectdata { get; init; }
