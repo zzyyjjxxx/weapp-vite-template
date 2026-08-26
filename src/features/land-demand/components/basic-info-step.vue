@@ -1,17 +1,12 @@
 <script setup lang="ts">
 import type { FieldError, LandDemandForm } from '../models'
+import type { TaxAnnexUploadFile } from '../tax-annex'
 
 import { ref, watch } from 'wevu'
 import { readStringDetail } from '@/platform/event-detail'
 import { useInvalidFieldScroll } from '../invalid-field-scroll'
+import { readSelectedTaxAnnex, storedTaxAnnexFile } from '../tax-annex'
 import { normalizeFieldErrorMessage } from '../validation'
-
-interface TaxAnnexUploadFile {
-  url: string
-  name: string
-  size?: number
-  status: 'done'
-}
 
 const props = defineProps<{
   form: LandDemandForm
@@ -35,16 +30,10 @@ useInvalidFieldScroll(() => props.errors ?? [], () => props.scrollRequest, {
 
 const taxAnnexFiles = ref<TaxAnnexUploadFile[]>([])
 
-function storedTaxAnnexFile(value: string): TaxAnnexUploadFile[] {
-  if (!value) {
-    return []
-  }
-
-  const name = value.split(/[\\/]/).pop() || '完税证明'
-  return [{ url: value, name, status: 'done' }]
-}
-
 watch(() => props.form.tax_annex, (value) => {
+  if (taxAnnexFiles.value[0]?.url === value) {
+    return
+  }
   taxAnnexFiles.value = storedTaxAnnexFile(value)
 }, { immediate: true })
 
@@ -54,28 +43,6 @@ function fieldError(field: keyof LandDemandForm): string {
 
 function changeText(field: keyof LandDemandForm, detail: unknown): void {
   emit('change', { [field]: readStringDetail(detail) })
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null
-}
-
-function readSelectedTaxAnnex(detail: unknown): TaxAnnexUploadFile | undefined {
-  if (!isRecord(detail) || !Array.isArray(detail.files)) {
-    return undefined
-  }
-
-  const file = detail.files[detail.files.length - 1]
-  if (!isRecord(file) || typeof file.url !== 'string' || !file.url) {
-    return undefined
-  }
-
-  return {
-    url: file.url,
-    name: typeof file.name === 'string' && file.name ? file.name : '完税证明',
-    size: typeof file.size === 'number' ? file.size : undefined,
-    status: 'done',
-  }
 }
 
 function addTaxAnnex(detail: unknown): void {
@@ -175,7 +142,7 @@ function removeTaxAnnex(): void {
         @add="addTaxAnnex"
         @remove="removeTaxAnnex"
       />
-      <text class="tax-annex-upload__hint">点击上传卡片选择完税证明文件</text>
+      <text class="tax-annex-upload__hint">点击上传卡片，从微信聊天文件中选择完税证明文件</text>
     </view>
   </view>
 </template>

@@ -44,8 +44,18 @@ describe('land demand wizard component contract', () => {
     }
     expect(sources).toMatch(/<t-(input|radio-group|checkbox-group|cascader|picker)/)
     expect(sources).toContain('<t-upload')
+    expect(sources).toContain('source="messageFile"')
     expect(sources).not.toContain('<t-radio')
     expect(readFileSync('src/components/ui/single-picker/index.vue', 'utf8')).toContain('<t-picker')
+  })
+
+  it('preserves the selected tax annex filename while the form value syncs', () => {
+    const basicInfo = readFileSync(`${componentRoot}/basic-info-step.vue`, 'utf8')
+
+    expect(basicInfo).toContain('readSelectedTaxAnnex')
+    expect(basicInfo).toContain('if (taxAnnexFiles.value[0]?.url === value)')
+    expect(basicInfo).toContain('@add="addTaxAnnex"')
+    expect(basicInfo).toContain('@remove="removeTaxAnnex"')
   })
 
   it('shows multi-park options in a bottom popup with draft confirmation', () => {

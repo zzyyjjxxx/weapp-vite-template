@@ -3384,6 +3384,24 @@ current worktree so the new `dist` output is loaded.
 | `pnpm verify:generated-runtime` | 0 | Generated runtime contract verified。 |
 | `pnpm analyze:budget` | 0 | 包体预算检查通过。 |
 
+## 完税证明文件选择与预览元数据修复（2026-08-26，实际结果）
+
+- 根因是选择文件后父表单同步触发了 `tax_annex` 监听器，监听器按临时路径重新构造文件项，丢失了原始文件名和扩展名；TDesign 因此无法显示 Excel/PDF/Word 对应图标。
+- 已将完税证明文件解析提取到 `src/features/land-demand/tax-annex.ts`，兼容直接事件、嵌套事件以及 `url/path` 两种路径字段，并在同一路径回写时保留当前文件元数据。
+- 上传卡片提示改为明确说明从微信聊天文件中选择；微信小程序文档选择本身不能打开手机文件管理器。当前仓库也没有独立文件上传接口，选择结果仍是本机临时文件路径，不能据此宣称服务端已永久保存文件。
+- 未执行微信开发者工具真机文件选择和视觉截图验收；静态构建、生成产物和单元测试不能替代该运行时验收。
+
+| 命令 / 检查 | 退出码 | 实际结果 |
+| --- | ---: | --- |
+| `pnpm exec vitest run tests/unit/features/land-demand-tax-annex.test.ts tests/unit/components/land-demand-wizard.test.ts` | 0 | 2 个测试文件、39 个测试通过。 |
+| `pnpm test` | 0 | 45 个测试文件、243 个测试通过。 |
+| `pnpm typecheck` | 0 | 应用与 E2E TypeScript 检查通过。 |
+| `pnpm lint` | 0 | 产品 ESLint 零警告通过。 |
+| `pnpm stylelint` | 0 | 样式检查通过。 |
+| `pnpm build` | 0 | 微信小程序构建通过；主包 830 KB。 |
+| `pnpm verify:generated-runtime` | 0 | Generated runtime contract verified。 |
+| `pnpm analyze:budget` | 0 | 包体预算检查通过。 |
+
 ## 验证码弹窗手机号脱敏（2026-08-26，实际结果）
 
 - 验证码弹窗仅将手机号第 4–7 位替换为 `*`；例如 `18205744555` 显示为 `182****4555`。
