@@ -3937,3 +3937,21 @@ current worktree so the new `dist` output is loaded.
 | `pnpm verify:generated-runtime` | 0 | Generated runtime contract verified。 |
 | `pnpm analyze:budget` | 0 | 包体预算检查通过。 |
 | 生成登录页 WXML/WXSS 核对 | 0 | 两个输入使用 `login__input-placeholder`；密码节点保留 `focus="{{passwordFocus}}"`。 |
+
+## 小米密码首次点击光标丢失回退修复（2026-08-26，实际结果）
+
+- 用户继续反馈第一次点击后没有光标；结合上一轮日志，立即在 `focus` 回调中写入 `passwordFocus=true` 会在安全键盘切换阶段再次触发输入节点状态更新，造成焦点暂时丢失。
+- 已撤销该立即写回和计时器取消动作，恢复“先保留原生第一次点击，再由 300ms 延迟 focus 作为 Android 兜底”的路径；占位文字统一样式仍保留。
+- 尚未在小米真机上确认本轮最终光标结果；需要用新构建重新编译后观察是否恢复一次点击出现光标。
+
+| 命令 / 检查 | 退出码 | 实际结果 |
+| --- | ---: | --- |
+| `pnpm exec vitest run tests/unit/features/product-navigation.test.ts` | 0 | 1 个测试文件、4 个测试通过。 |
+| `pnpm test` | 0 | 45 个测试文件、243 个测试通过。 |
+| `pnpm typecheck:app` | 0 | Vue 应用 TypeScript 检查通过。 |
+| `pnpm typecheck:e2e` | 0 | E2E TypeScript 检查通过。 |
+| `pnpm lint` | 0 | 产品 ESLint 零警告通过。 |
+| `pnpm stylelint` | 0 | 样式检查通过。 |
+| `pnpm build` | 0 | 微信小程序构建完成；主包 834 KB。 |
+| `pnpm verify:generated-runtime` | 0 | Generated runtime contract verified。 |
+| `pnpm analyze:budget` | 0 | 包体预算检查通过。 |

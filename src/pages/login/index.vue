@@ -123,10 +123,8 @@ function handlePasswordTap(): void {
 }
 
 function handlePasswordFocus(): void {
-  clearPasswordFocusTimer()
-  passwordFocus.value = true
   logPasswordInputLifecycle('focus', {
-    focusRequested: true,
+    focusRequested: passwordFocus.value,
   })
 }
 

@@ -30,7 +30,7 @@ describe('product navigation source contract', () => {
     expect(login).toContain('@focus="handlePasswordFocus"')
     expect(login).toContain('@blur="handlePasswordBlur"')
     expect(login).toContain('@keyboardheightchange="handlePasswordKeyboardHeightChange"')
-    expect(login).toMatch(/function handlePasswordFocus\(\): void \{[\s\S]*passwordFocus\.value = true/)
+    expect(login).not.toMatch(/function handlePasswordFocus\(\): void \{[\s\S]*passwordFocus\.value = true/)
     expect(login).toContain('placeholder-class="login__input-placeholder"')
     expect(login).toContain('.login__input-placeholder')
     expect(login).not.toContain('<t-input')
