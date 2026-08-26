@@ -41,7 +41,9 @@ public sealed class LandDemandValidationTests
                 "PredUnitenergy",
                 "PredYs",
                 "ProjectHydm",
-                "Projectdata"
+                "Projectdata",
+                "TaxAnnex",
+                "TaxYear"
             },
             propertyNames);
     }
@@ -128,6 +130,8 @@ public sealed class LandDemandValidationTests
         Assert.Contains("pred_tax", fields);
         Assert.Contains("pred_rdex", fields);
         Assert.Contains("pred_unitenergy", fields);
+        Assert.Contains("tax_year", fields);
+        Assert.Contains("tax_annex", fields);
         Assert.Contains("projectdata", fields);
         Assert.Contains("contact", fields);
         Assert.Contains("phone", fields);
@@ -218,6 +222,8 @@ public sealed class LandDemandValidationTests
             PredTax = 800m,
             PredRdex = 300m,
             PredUnitenergy = 15m,
+            TaxYear = 1200000m,
+            TaxAnnex = "tax-proof.pdf",
             Projectdata = "Build a new production line.",
             Contact = "Alice",
             Office = "General Manager",

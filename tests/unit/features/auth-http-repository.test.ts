@@ -62,6 +62,7 @@ describe('HTTP auth repository', () => {
             creditcode: '91330200EXAMPLE001',
             county: 'County',
             region: 'Town',
+            region_name: 'Town Name',
             phone: '13800000000',
           } as T
         }
@@ -90,6 +91,7 @@ describe('HTTP auth repository', () => {
         creditcode: '91330200EXAMPLE001',
         county: 'County',
         region: 'Town',
+        regionName: 'Town Name',
         contact: '',
         office: '',
         phone: '13800000000',

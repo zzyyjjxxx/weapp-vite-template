@@ -3474,3 +3474,288 @@ current worktree so the new `dist` output is loaded.
 | `pnpm exec vitest run --exclude tests/unit/components/land-demand-wizard.test.ts` | 0 | 42 个文件、194 个测试通过。 |
 | `pnpm test` | 1 | 43 个文件中 42 个通过、223 个测试通过；唯一失败仍是既有 Windows CRLF/LF 源码字符串断言，与本次 API 环境分流无关。 |
 | `git diff --check` | 0 | 无空白错误；仅有 Windows LF→CRLF 转换提示。 |
+
+## 镇街中文展示与企业税收字段接入（2026-08-26，实际结果）
+
+- 已修复镇街代码展示链路：服务端将 `m_preliminary_list.region` 关联
+  `yj_regioninfo.id`，通过认证信息新增 `region_name` 返回中文；原始 `region`
+  代码仍用于企业归属保护和服务端落库。
+- 基本信息新增“最近年度税收（元）”数字输入和“完税证明”TDesign
+  `t-upload` 消息文件选择组件，分别接入 `tax_year` 与 `tax_annex` 的默认值、草稿、
+  HTTP 读写、服务端 JSON/SqlSugar 映射和确认页展示。
+- 当前仓库没有文件二进制上传 API，`tax_annex` 按现有 `text` 字段边界保存 TDesign
+  选择出的文件引用；如需把微信临时文件真正上传到服务器，还需要提供 multipart/文件上传接口及地址，未在本轮臆造接口。
+- 未执行微信开发者工具实时编译、文件选择或真机点击验收；生成产物检查仅证明组件已编译并注册。
+
+| 命令 / 检查 | 退出码 | 实际结果 |
+| --- | ---: | --- |
+| `pnpm typecheck` | 0 | 应用与 E2E TypeScript 检查通过。 |
+| `pnpm lint` | 0 | 产品 ESLint 零警告通过。 |
+| `pnpm stylelint` | 0 | 样式检查通过。 |
+| `pnpm test` | 0 | 43 个测试文件、227 个测试通过。 |
+| `dotnet restore` | 0 | 服务端及测试项目依赖还原完成。 |
+| `dotnet build --no-restore` | 0 | Forguncy 服务端和测试程序集构建通过，0 警告、0 错误。 |
+| `dotnet test --no-build` | 0 | 服务端 246 个测试通过。 |
+| `pnpm build` | 0 | 微信小程序构建通过；主包 819 KB。 |
+| `pnpm verify:generated-runtime` | 0 | Generated runtime contract verified；生成的基本信息组件已注册 `t-upload`。 |
+| `pnpm analyze:budget` | 0 | 包体预算检查通过。 |
+| `git diff --check` | 0 | 无空白错误；仅有 Windows LF→CRLF 转换提示。 |
+
+## 完税证明上传控件与必填校验修复（2026-08-26，实际结果）
+
+- 定位到 TDesign MiniProgram 1.15.3 的 `t-upload` 在 `theme="list"` 且传入字符串 `add-content` 时只输出普通文字；改为 `theme="grid"`，使用默认上传卡片和图标，并保留单文件、消息文件选择能力。
+- `tax_year` 与 `tax_annex` 在基本信息中显示必填标记；下一步和正式提交校验均要求填写税收金额、上传完税证明，暂存仍允许保存不完整草稿。
+- 服务端 `LandDemandValidation` 同步要求正式提交请求包含 `tax_year` 和 `tax_annex`；上传组件当前保存选择出的文件引用，仓库仍没有 multipart 二进制上传接口。
+- 未执行微信开发者工具实时编译、文件选择或真机点击验收；生成产物检查证明上传组件已按可见 `grid` 主题编译注册，但不替代运行时验收。
+
+| 命令 / 检查 | 退出码 | 实际结果 |
+| --- | ---: | --- |
+| `pnpm exec vitest run tests/unit/features/land-demand-validation.test.ts tests/unit/features/land-demand-submit.test.ts tests/unit/components/land-demand-wizard.test.ts` | 0 | 3 个测试文件、53 个测试通过。 |
+| `dotnet test forguncy-server-api/tests/ForguncyServerApi.Tests/ForguncyServerApi.Tests.csproj --no-restore --filter FullyQualifiedName~LandDemandValidationTests` | 0 | 15 个后端必填/格式测试通过。 |
+| `pnpm typecheck` | 0 | 应用与 E2E TypeScript 检查通过。 |
+| `pnpm lint` | 0 | 产品 ESLint 零警告通过。 |
+| `pnpm stylelint` | 0 | 样式检查通过。 |
+| `pnpm test` | 0 | 43 个测试文件、229 个测试通过。 |
+| `dotnet build forguncy-server-api/ForguncyServerApi.sln --no-restore` | 0 | 服务端和测试程序集构建通过，0 警告、0 错误。 |
+| `dotnet test forguncy-server-api/ForguncyServerApi.sln --no-build` | 0 | 服务端 246 个测试通过。 |
+| `pnpm build` | 0 | 微信小程序构建通过；主包 819 KB。 |
+| `pnpm verify:generated-runtime` | 0 | Generated runtime contract verified。 |
+| `pnpm analyze:budget` | 0 | 包体预算检查通过。 |
+| 生成基本信息组件核对 | 0 | `basic-info-step.json` 注册 `t-upload`；WXML 使用 `theme="grid"`、`grid-config` 和 `bindadd/bindremove`，未再使用字符串 `add-content`。 |
+| `git diff --check` | 0 | 无空白错误；仅有 Windows LF→CRLF 转换提示。 |
+
+## 登录页与工作台视觉层级调整（2026-08-26，实际结果）
+
+- 本轮只把用户附图作为视觉参考，不把图片中的标注当作仓库指令；未改变登录、鉴权、查询或填报业务逻辑。
+- 登录页将“企业用地需求服务”提升为 hero 主品牌标题，并将“欢迎登录”和在线填报说明降为辅助层级；工作台将同一系统名作为主品牌标题，“企业服务工作台”作为场景副标题，修正原先的主次关系。
+- 构建产物静态检查确认新的 `login__brand-name`、`home__brand-name` 和 `home__workspace-title` 已生成到对应 WXML/WXSS。
+
+| 命令 / 检查 | 退出码 | 实际结果 |
+| --- | ---: | --- |
+| `pnpm exec vitest run tests/smoke/visual-system.test.ts tests/unit/features/product-navigation.test.ts` | 0 | 2 个测试文件、8 个测试通过；新增品牌层级断言通过。 |
+| `pnpm typecheck` | 0 | 应用与 E2E TypeScript 检查通过。 |
+| `pnpm lint` | 0 | 产品 ESLint 零警告通过。 |
+| `pnpm stylelint` | 0 | 样式检查通过。 |
+| `pnpm test` | 0 | 43 个测试文件、225 个测试通过。 |
+| `pnpm build` | 0 | 微信小程序构建通过；主包 813 KB。 |
+| `pnpm verify:generated-runtime` | 0 | Generated runtime contract verified。 |
+| `pnpm analyze:budget` | 0 | 包体预算检查通过。 |
+| `git diff --check` | 0 | 无空白错误；仅有 Windows LF→CRLF 转换提示。 |
+| `pnpm exec wv ide info` | 未完成 | 开发者工具探测约 40 秒无输出后中止；未执行并未声称截图、点击或真机视觉验收。 |
+
+## 登录页文案与输入提示调整（2026-08-26，实际结果）
+
+- 登录页第二行改为“企业用地需求填报服务”，英文同步为 `ENTERPRISE LAND DEMAND FILING SERVICE`。
+- 删除 hero 区重复的“企业用地需求在线填报服务”副行；用户名输入上方改为“法人手机号/统一社会信用代码”，输入框内提示缩短为“请输入”，空值错误文案同步使用斜杠表达。
+- 本轮未修改用户已有的 `project.config.json` 与 `project.private.config.json` 变更；未改变登录请求、鉴权或表单业务逻辑。
+
+| 命令 / 检查 | 退出码 | 实际结果 |
+| --- | ---: | --- |
+| `pnpm exec vitest run tests/smoke/visual-system.test.ts tests/unit/features/product-navigation.test.ts` | 0 | 2 个测试文件、8 个测试通过；新登录文案和输入提示断言通过。 |
+| `pnpm typecheck` | 0 | 应用与 E2E TypeScript 检查通过。 |
+| `pnpm lint` | 0 | 产品 ESLint 零警告通过。 |
+| `pnpm stylelint` | 0 | 样式检查通过。 |
+| `pnpm test` | 0 | 43 个测试文件、225 个测试通过。 |
+| `pnpm build` | 0 | 微信小程序构建通过；主包 813 KB。 |
+| `pnpm verify:generated-runtime` | 0 | Generated runtime contract verified。 |
+| `pnpm analyze:budget` | 0 | 包体预算检查通过。 |
+| 生成登录页 WXML 文案核对 | 0 | `dist/pages/login/index.wxml` 已包含新英文、中文品牌名、短提示，且不再包含重复副行。 |
+| `git diff --check` | 0 | 无空白错误；仅有 Windows LF→CRLF 转换提示。 |
+| 微信开发者工具运行时截图/点击 | 未执行 | 本轮未取得新的 DevTools 运行时证据，未将静态产物当作视觉验收。 |
+
+## 登录页标题与输入框文案最终调整（2026-08-26，实际结果）
+
+- 用户名字段标题恢复为“用户名”。
+- 输入框内部提示改为“法人手机号/统一社会信用代码”；登录逻辑、校验流程和其它页面未改变。
+- 保留用户已有的 `project.config.json` 与 `project.private.config.json` 修改。
+
+| 命令 / 检查 | 退出码 | 实际结果 |
+| --- | ---: | --- |
+| `pnpm exec vitest run tests/smoke/visual-system.test.ts tests/unit/features/product-navigation.test.ts` | 0 | 2 个测试文件、8 个测试通过。 |
+| `pnpm typecheck` | 0 | 应用与 E2E TypeScript 检查通过。 |
+| `pnpm lint` | 0 | 产品 ESLint 零警告通过。 |
+| `pnpm stylelint` | 0 | 样式检查通过。 |
+| `pnpm test` | 0 | 43 个测试文件、225 个测试通过。 |
+| `pnpm build` | 0 | 微信小程序构建通过；主包 813 KB。 |
+| `pnpm verify:generated-runtime` | 0 | Generated runtime contract verified。 |
+| `pnpm analyze:budget` | 0 | 包体预算检查通过。 |
+| `git diff --check` | 0 | 无空白错误；仅有 Windows LF→CRLF 转换提示。 |
+
+## 完税证明上传卡片尺寸调整（2026-08-26，实际结果）
+
+- 保持 TDesign `t-upload` 的 `grid` 主题，将完税证明上传卡片调整为 `160rpx × 160rpx` 正方形；保留单文件选择、必填校验和文件引用保存逻辑。
+- 重新构建后的 `basic-info-step.wxml` 已包含 `theme="grid"`、`column: 4`、`width: 160`、`height: 160`；`basic-info-step.json` 仍注册 `t-upload`。
+- 未执行微信开发者工具实时编译、文件选择或真机点击验收；静态生成产物检查不替代运行时视觉验收。
+
+| 命令 / 检查 | 退出码 | 实际结果 |
+| --- | ---: | --- |
+| `pnpm exec vitest run tests/unit/components/land-demand-wizard.test.ts` | 0 | 1 个测试文件、32 个测试通过。 |
+| `pnpm build` | 0 | 微信小程序构建通过；主包 819 KB。 |
+| `pnpm verify:generated-runtime` | 0 | Generated runtime contract verified。 |
+| `pnpm analyze:budget` | 0 | 包体预算检查通过。 |
+| 生成基本信息组件核对 | 0 | `basic-info-step.json` 注册 `t-upload`；WXML 使用正方形 `grid-config`。 |
+| `git diff --check` | 0 | 无空白错误；仅有 Windows LF→CRLF 转换提示。 |
+
+## 可调剂园区底部弹出层调整（2026-08-26，实际结果）
+
+- “可调剂园区”改为 TDesign `t-cell` 选择入口，园区选项放入 `placement="bottom"` 的 `t-popup` 中展示。
+- 弹层使用临时多选值，点击“确定”后才回写表单；取消或点击遮罩会放弃本次选择；保留“宁波市”与其它区域互斥规则。
+- 生成的 `land-info-step.json` 已注册 `t-popup`、`t-button` 和 `t-checkbox-group`；WXML 已确认底部弹层结构生成。
+- 未执行微信开发者工具实时编译、弹层点击或真机视觉验收；静态构建检查不替代运行时验收。
+
+| 命令 / 检查 | 退出码 | 实际结果 |
+| --- | ---: | --- |
+| `pnpm exec vitest run tests/unit/components/land-demand-wizard.test.ts tests/unit/features/land-demand-visibility.test.ts` | 0 | 2 个测试文件、36 个测试通过。 |
+| `pnpm typecheck` | 0 | 应用与 E2E TypeScript 检查通过。 |
+| `pnpm lint` | 0 | 产品 ESLint 零警告通过。 |
+| `pnpm stylelint` | 0 | 样式检查通过。 |
+| `pnpm test` | 0 | 43 个测试文件、229 个测试通过。 |
+| `pnpm build` | 0 | 微信小程序构建通过；主包 823 KB。 |
+| `pnpm verify:generated-runtime` | 0 | Generated runtime contract verified。 |
+| `pnpm analyze:budget` | 0 | 包体预算检查通过。 |
+| 生成用地需求组件核对 | 0 | `land-info-step.json` 注册底部弹层依赖；WXML 使用 `placement="bottom"`、临时选项组和确认/取消按钮。 |
+| `git diff --check` | 0 | 无空白错误；仅有 Windows LF→CRLF 转换提示。 |
+
+## 可调剂园区弹层入口事件修复（2026-08-26，实际结果）
+
+- 定位到 TDesign MiniProgram 1.15.3 的 `t-cell` 对外派发 `click` 事件，而入口监听了 `tap`；已将可调剂园区入口改为监听 `click`。
+- 同步修正通用 `SinglePicker`、预计用地时间和国民经济行业的 `t-cell` 入口；TDesign `t-button` 对外仍派发 `tap`，弹层按钮保持原绑定。
+- 重新构建后的 WXML 已确认可调剂园区入口生成 `bindclick`，弹层依旧使用 `placement="bottom"`。
+- 未执行微信开发者工具实时点击或真机验收；静态事件绑定检查不替代运行时验收。
+
+| 命令 / 检查 | 退出码 | 实际结果 |
+| --- | ---: | --- |
+| `pnpm exec vitest run tests/unit/components/land-demand-wizard.test.ts tests/unit/features/land-demand-visibility.test.ts` | 0 | 2 个测试文件、37 个测试通过。 |
+| `pnpm typecheck` | 0 | 应用与 E2E TypeScript 检查通过。 |
+| `pnpm lint` | 0 | 产品 ESLint 零警告通过。 |
+| `pnpm stylelint` | 0 | 样式检查通过。 |
+| `pnpm test` | 0 | 43 个测试文件、230 个测试通过。 |
+| `pnpm build` | 0 | 微信小程序构建通过；主包 823 KB。 |
+| `pnpm verify:generated-runtime` | 0 | Generated runtime contract verified。 |
+| `pnpm analyze:budget` | 0 | 包体预算检查通过。 |
+| 生成事件绑定核对 | 0 | `land-info-step.wxml` 的 `t-cell` 入口使用 `bindclick`；TDesign 按钮使用 `bindtap`。 |
+| `git diff --check` | 0 | 无空白错误；仅有 Windows LF→CRLF 转换提示。 |
+
+## 可调剂园区单行展示与多选确认修复（2026-08-26，实际结果）
+
+- 已选园区摘要改为普通正文色；内容超出单行宽度时使用省略号，不再换行。
+- “选择可调剂园区”弹层标题固定单行显示，空间不足时使用省略号。
+- 弹层确认改为提交完整多选快照；保留“宁波市”与其它区域互斥规则，修复多选只保存第一项的问题。
+- 重新构建后的 `land-info-step.wxss` 已包含摘要和弹层标题的 `text-overflow: ellipsis`、`white-space: nowrap`；WXML 已保留底部弹层和 `bindclick` 入口。
+- 未执行微信开发者工具实时编译、弹层点击或真机视觉验收；静态构建检查不替代运行时验收。
+
+| 命令 / 检查 | 退出码 | 实际结果 |
+| --- | ---: | --- |
+| `pnpm exec vitest run tests/unit/components/land-demand-wizard.test.ts tests/unit/features/land-demand-visibility.test.ts` | 0 | 2 个测试文件、40 个测试通过。 |
+| `pnpm typecheck` | 0 | 应用与 E2E TypeScript 检查通过。 |
+| `pnpm lint` | 0 | 产品 ESLint 零警告通过。 |
+| `pnpm stylelint` | 0 | 样式检查通过。 |
+| `pnpm test` | 0 | 43 个测试文件、233 个测试通过。 |
+| `pnpm build` | 0 | 微信小程序构建通过；主包 824 KB。 |
+| `pnpm verify:generated-runtime` | 0 | Generated runtime contract verified。 |
+| `pnpm analyze:budget` | 0 | 包体预算检查通过。 |
+| 生成样式与结构核对 | 0 | `land-info-step.wxss` 已生成普通正文色、单行省略样式；`land-info-step.wxml` 使用底部弹层、`bindclick` 入口及完整选项组。 |
+| `git diff --check` | 0 | 无空白错误；仅有 Windows LF→CRLF 转换提示。 |
+
+## 可调剂园区运行时报错与颜色修复（2026-08-26，实际结果）
+
+- 已将已选园区值改为与 TDesign 其它选择器右侧值一致的 `$color-text-placeholder` 灰色，不再使用深色或蓝色。
+- 已移除页面对新增共享导出的运行时依赖，完整多选快照在页面内直接处理；生成页面不再调用 `require_common.normalizeDeployParkSnapshot`，避免公共产物不同步导致 `is not a function`。
+- 重新构建后的页面仍保留多选快照提交、宁波市互斥规则及单行省略样式。
+- 未执行微信开发者工具实时重新编译或真机操作；使用当前工作区重新构建后的 `dist` 时，应从包含 `project.config.json` 的工作区重新编译。
+
+| 命令 / 检查 | 退出码 | 实际结果 |
+| --- | ---: | --- |
+| `pnpm test` | 0 | 43 个测试文件、233 个测试通过。 |
+| `pnpm typecheck` | 0 | 应用与 E2E TypeScript 检查通过。 |
+| `pnpm lint` | 0 | 产品 ESLint 零警告通过。 |
+| `pnpm stylelint` | 0 | 样式检查通过。 |
+| `pnpm build` | 0 | 微信小程序构建通过；主包 823 KB。 |
+| `pnpm verify:generated-runtime` | 0 | Generated runtime contract verified。 |
+| `pnpm analyze:budget` | 0 | 包体预算检查通过。 |
+| 生成产物错误调用核对 | 0 | `dist` 中不存在 `normalizeDeployParkSnapshot`；页面使用内置完整快照处理逻辑，园区值颜色生成为 `#9aa6ba`。 |
+| `git diff --check` | 0 | 无空白错误；仅有 Windows LF→CRLF 转换提示。 |
+
+## 完税证明字段对齐修复（2026-08-26，实际结果）
+
+- 定位为基本信息 Wevu Vue SFC 的布局问题：普通输入字段的内容基线由 `32rpx` 左右内边距提供，完税证明上传块此前直接贴近卡片内容边缘。
+- 仅为完税证明字段补齐 `32rpx` 左右内边距，使标题、TDesign 正方形上传卡片和提示文字与其它字段对齐；错误提示清除重复的内边距，避免校验信息二次缩进。
+- 未修改 `t-upload` 组件、文件上传逻辑、字段值、必填校验或其它页面样式。
+- 未执行微信开发者工具实时编译、文件选择或真机视觉验收；生成产物检查不替代运行时视觉验收。
+
+| 命令 / 检查 | 退出码 | 实际结果 |
+| --- | ---: | --- |
+| `pnpm test -- tests/unit/components/land-demand-wizard.test.ts` | 0 | 1 个测试文件、36 个测试通过。 |
+| `pnpm stylelint` | 0 | 样式检查通过。 |
+| `pnpm build` | 0 | 微信小程序构建通过；主包 823 KB。 |
+| `pnpm verify:generated-runtime` | 0 | Generated runtime contract verified。 |
+| `pnpm analyze:budget` | 0 | 包体预算检查通过。 |
+| 生成 WXSS 核对 | 0 | `basic-info-step.wxss` 已生成上传字段左右 `32rpx` 内边距，并将错误提示左右内边距置为 `0`。 |
+| `git diff --check` | 0 | 无空白错误；仅有 Windows LF→CRLF 转换提示。 |
+
+## 用地需求累计改动交付前检查（2026-08-26，实际结果）
+
+- 当前提交包含本轮累计的企业用地需求前后端、界面、测试和验证记录改动。
+- `project.private.config.json` 与仅有换行差异的 `project.config.json` 未纳入提交；主工作区原有的 `skills-lock.json` 修改也未触碰。
+
+| 命令 / 检查 | 退出码 | 实际结果 |
+| --- | ---: | --- |
+| `pnpm test` | 0 | 43 个测试文件、234 个测试通过。 |
+| `pnpm typecheck` | 0 | 应用与 E2E TypeScript 检查通过。 |
+| `pnpm lint` | 0 | 产品 ESLint 零警告通过。 |
+| `pnpm stylelint` | 0 | 样式检查通过。 |
+| `pnpm build` | 0 | 微信小程序构建通过；主包 823 KB。 |
+| `pnpm verify:generated-runtime` | 0 | Generated runtime contract verified。 |
+| `pnpm analyze:budget` | 0 | 包体预算检查通过。 |
+| `dotnet test ... --filter "FullyQualifiedName~AuthApiSurfaceTests|FullyQualifiedName~SqlSugarPersistenceTests"` | 0 | 后端相关测试 51 项全部通过。 |
+
+## 可调剂园区颜色、长度与弹层布局修复（2026-08-26，实际结果）
+
+- 已对照“是否接受跨区域调剂”字段的实现，将可调剂园区改为同样使用 TDesign `t-cell` 的 `note` 属性；颜色继续由 TDesign 的 `--td-text-color-placeholder` 统一提供，不再在园区文字上单独指定颜色。
+- `t-cell` 右侧备注外层增加单行溢出处理，多个园区过长时在末尾显示省略号，不再挤压或覆盖左侧标题。
+- 弹层顶部仅保留 TDesign `t-button` 的“取消”和“确定”；“选择可调剂园区”与多选提示归入下方同一内容区域。
+- 选项仍使用 TDesign `t-checkbox-group`，弹层仍使用 TDesign `t-popup`，未引入其它组件库。
+- 未执行微信开发者工具实时重新编译或真机视觉验收；使用当前工作区重新构建后的 `dist` 时，应从包含 `project.config.json` 的工作区重新编译。
+
+| 命令 / 检查 | 退出码 | 实际结果 |
+| --- | ---: | --- |
+| `pnpm exec vitest run tests/unit/components/land-demand-wizard.test.ts tests/unit/features/land-demand-visibility.test.ts` | 0 | 2 个测试文件、40 个测试通过。 |
+| `pnpm test` | 0 | 43 个测试文件、233 个测试通过。 |
+| `pnpm typecheck` | 0 | 应用与 E2E TypeScript 检查通过。 |
+| `pnpm lint` | 0 | 产品 ESLint 零警告通过。 |
+| `pnpm stylelint` | 0 | 样式检查通过。 |
+| `pnpm build` | 0 | 微信小程序构建通过；主包 823 KB。 |
+| `pnpm verify:generated-runtime` | 0 | Generated runtime contract verified。 |
+| `pnpm analyze:budget` | 0 | 包体预算检查通过。 |
+| 生成 WXML/WXSS 核对 | 0 | `land-info-step.wxml` 使用 TDesign `t-cell` `note`、`t-popup`、`t-button`、`t-checkbox-group`；WXSS 包含单行省略样式；未发现 `normalizeDeployParkSnapshot` 引用。 |
+| `git diff --check` | 0 | 无空白错误；仅有 Windows LF→CRLF 转换提示。 |
+
+## 项目建设内容占位符调整（2026-08-26，实际结果）
+
+- 仅将“项目建设内容”输入框的占位符改为“项目拟新增**、**等设备，采用***的生产工艺，形成年产**件（套、台）的**（主要产品）的生产能力。”。
+- 未修改该组件的样式、布局、输入逻辑或数据结构。
+- 重新构建后的 `project-info-step.wxml` 已生成新占位符。
+
+| 命令 / 检查 | 退出码 | 实际结果 |
+| --- | ---: | --- |
+| `pnpm exec vitest run tests/unit/components/land-demand-wizard.test.ts` | 0 | 1 个测试文件、36 个测试通过。 |
+| `pnpm build` | 0 | 微信小程序构建通过；主包 823 KB。 |
+| 生成 WXML 文案核对 | 0 | `dist/features/land-demand/components/project-info-step.wxml` 已包含新占位符。 |
+| `git diff --check` | 0 | 无空白错误；仅有 Windows LF→CRLF 转换提示。 |
+
+## 所在镇街代码改为中文名称（2026-08-26，实际结果）
+
+- 保留企业归属校验使用的原始 `region` 代码，后端在获取企业信息时显式按 `m_preliminary_list.region` 查询 `yj_regioninfo.id`，并将对应的 `name` 返回为 `region_name`。
+- 前端基本信息仍只读展示认证资料：优先显示 `regionName`，仅在接口没有名称时才回退显示原始代码。你截图中的代码说明当前运行时没有拿到中文 `region_name`，所以还需要部署最新后端并重新登录/重新编译验证。
+- 未执行微信开发者工具实时重新编译、网络接口抓包或真机视觉验收；本次静态检查不能替代运行时验收。
+
+| 命令 / 检查 | 退出码 | 实际结果 |
+| --- | ---: | --- |
+| `dotnet test forguncy-server-api/tests/ForguncyServerApi.Tests/ForguncyServerApi.Tests.csproj --no-restore --filter "FullyQualifiedName~AuthApiSurfaceTests\|FullyQualifiedName~SqlSugarPersistenceTests"` | 0 | 后端相关测试 51 项全部通过，无编译警告。 |
+| `pnpm test -- tests/unit/components/land-demand-wizard.test.ts tests/unit/features/auth-http-repository.test.ts` | 0 | 2 个测试文件、38 个测试通过。 |
+| `pnpm typecheck:app` | 0 | Vue 应用 TypeScript 检查通过。 |
+| `pnpm lint` | 0 | 产品 ESLint 零警告通过。 |
+| `pnpm stylelint` | 0 | 样式检查通过。 |
+| `pnpm build` | 0 | 微信小程序构建通过；主包 823 KB。 |
+| `pnpm verify:generated-runtime` | 0 | Generated runtime contract verified。 |
+| `pnpm analyze:budget` | 0 | 包体预算检查通过。 |

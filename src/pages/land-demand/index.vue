@@ -39,7 +39,6 @@ import {
 import {
   applySpecialUseChoice,
   applyTrackChoice,
-  selectDeployPark,
 } from '@/features/land-demand/visibility'
 import { readPatchDetail } from '@/platform/event-detail'
 import { scrollPageToTop } from '@/platform/page-scroll'
@@ -63,6 +62,7 @@ const auth = useAuthStore()
 const { authorized } = useProtectedPage('/pages/land-demand/index')
 const enterprise = auth.enterprise
 const creditcode = () => enterprise.value?.creditcode ?? ''
+const regionName = computed(() => enterprise.value?.regionName ?? '')
 const query = useLandDemandQuery(creditcode)
 const queryPending = query.isPending
 const queryFailed = query.isError
@@ -201,11 +201,9 @@ function setAccepted(value: boolean): void {
 }
 
 function applyDeployParkSnapshot(next: readonly string[]): void {
-  const current = form.value.deploy_park
-  const changed = next.find(value => !current.includes(value))
-    ?? current.find(value => !next.includes(value))
+  const deployParks = next.includes('330200') ? ['330200'] : [...next]
   patchStore({
-    deploy_park: changed ? selectDeployPark(current, changed) : [...next],
+    deploy_park: deployParks,
   })
 }
 
@@ -642,6 +640,7 @@ async function editDetail(): Promise<void> {
             <BasicInfoStep
               id="basic-info-step"
               :form="form"
+              :region-name="regionName"
               :errors="errors"
               :scroll-request="scrollRequest"
               :active="!viewOnly && currentStep === 1"
@@ -682,6 +681,7 @@ async function editDetail(): Promise<void> {
             <ReviewStep
               id="review-step"
               :form="form"
+              :region-name="regionName"
               :accepted="accepted"
               :acceptance-error="acceptanceError || ''"
               :submitting="submitting"

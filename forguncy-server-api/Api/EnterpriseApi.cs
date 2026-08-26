@@ -470,6 +470,7 @@ public class EnterpriseApi : ForguncyApi
                 profile.CreditCode,
                 profile.CountyName,
                 profile.Region,
+                string.IsNullOrWhiteSpace(profile.RegionName) ? profile.Region : profile.RegionName,
                 profile.Phone));
 
     private static ApiResponse CreateLoginResponse(LoginResult result)
@@ -526,6 +527,7 @@ public class EnterpriseApi : ForguncyApi
         [property: JsonProperty("creditcode")] string CreditCode,
         [property: JsonProperty("county")] string County,
         [property: JsonProperty("region")] string Region,
+        [property: JsonProperty("region_name")] string RegionName,
         [property: JsonProperty("phone")] string Phone);
 
     private record EnterpriseLookupResponse(

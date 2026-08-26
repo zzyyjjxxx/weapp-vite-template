@@ -10,7 +10,8 @@ describe('product navigation source contract', () => {
 
     expect(login).toContain('data-testid="login-submit"')
     expect(login).toContain('text="正在登录"')
-    expect(login).toContain('placeholder="请输入法人手机号或统一社会信用代码"')
+    expect(login).toContain('<text class="login__field-label">用户名</text>')
+    expect(login).toContain('placeholder="法人手机号/统一社会信用代码"')
     expect(login).not.toContain('data-testid="login-district"')
     expect(login).not.toContain('SinglePicker')
     expect(login).not.toContain('setActiveDistrictCode')
@@ -50,8 +51,8 @@ describe('product navigation source contract', () => {
     const source = readFileSync('src/features/land-demand/components/basic-info-step.vue', 'utf8')
 
     expect(source.match(/<t-input[^>]+readonly/g)).toHaveLength(4)
-    expect(source).not.toContain('@change=')
-    expect(source).not.toContain('emit(\'change\'')
+    expect(source).toContain('<t-upload')
+    expect(source).toContain('@change="changeText(\'tax_year\', $event)"')
   })
 
   it('offers distinct submitted detail and edit actions with typed view navigation', () => {

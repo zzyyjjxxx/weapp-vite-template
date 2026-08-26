@@ -26,6 +26,8 @@ const validForm: LandDemandForm = {
   pred_tax: '100',
   pred_rdex: '200',
   pred_unitenergy: '3',
+  tax_year: '1200000',
+  tax_annex: 'tax-proof.pdf',
   projectdata: '项目建设内容',
   contact: '张三',
   office: '总经理',
@@ -52,6 +54,8 @@ describe('land demand payload adapters', () => {
 
     expect(payload.landusedemand).toBe('2')
     expect(payload.deploy_park).toBe('330203,330205')
+    expect(payload.tax_year).toBe('1200000')
+    expect(payload.tax_annex).toBe('tax-proof.pdf')
     expect(payload).not.toHaveProperty('updatetime')
     expect(payload).not.toHaveProperty('is_financing')
     expect(payload).not.toHaveProperty('financing_money')
@@ -64,6 +68,8 @@ describe('land demand payload adapters', () => {
         creditcode: validForm.creditcode,
         landusedemand: '1',
         newproject: '1',
+        tax_year: '1200000',
+        tax_annex: 'tax-proof.pdf',
       })
   })
 

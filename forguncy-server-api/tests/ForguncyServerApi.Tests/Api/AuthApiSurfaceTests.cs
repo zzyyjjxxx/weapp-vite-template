@@ -620,7 +620,8 @@ public sealed class AuthApiSurfaceTests
                         BusinessName = "Synthetic Enterprise",
                         CreditCode = identity.CreditCode,
                         CountyName = "Yinzhou",
-                        Region = "330212",
+                        Region = "330212005",
+                        RegionName = "中河街道",
                         Phone = "13800000000"
                     }))));
 
@@ -632,7 +633,7 @@ public sealed class AuthApiSurfaceTests
             await AssertJsonResponseAsync(
                 context,
                 200,
-                "{\"businessname\":\"Synthetic Enterprise\",\"creditcode\":\"91330200SUCCESS\",\"county\":\"Yinzhou\",\"region\":\"330212\",\"phone\":\"13800000000\"}");
+                "{\"businessname\":\"Synthetic Enterprise\",\"creditcode\":\"91330200SUCCESS\",\"county\":\"Yinzhou\",\"region\":\"330212005\",\"region_name\":\"中河街道\",\"phone\":\"13800000000\"}");
         });
     }
 
@@ -864,7 +865,8 @@ public sealed class AuthApiSurfaceTests
                     BusinessName = "Synthetic Enterprise",
                     CreditCode = "91330200SYNTHETIC",
                     CountyName = "Yinzhou",
-                    Region = "330212",
+                    Region = "330212005",
+                    RegionName = "中河街道",
                     Phone = "13800000000"
                 }
             });
@@ -876,11 +878,11 @@ public sealed class AuthApiSurfaceTests
             var json = JsonConvert.SerializeObject(payload);
 
             Assert.Equal(
-                "{\"businessname\":\"Synthetic Enterprise\",\"creditcode\":\"91330200SYNTHETIC\",\"county\":\"Yinzhou\",\"region\":\"330212\",\"phone\":\"13800000000\"}",
+                "{\"businessname\":\"Synthetic Enterprise\",\"creditcode\":\"91330200SYNTHETIC\",\"county\":\"Yinzhou\",\"region\":\"330212005\",\"region_name\":\"中河街道\",\"phone\":\"13800000000\"}",
                 json);
 
             var propertyNames = JObject.Parse(json).Properties().Select(property => property.Name).ToArray();
-            Assert.Equal(new[] { "businessname", "creditcode", "county", "region", "phone" }, propertyNames);
+            Assert.Equal(new[] { "businessname", "creditcode", "county", "region", "region_name", "phone" }, propertyNames);
             Assert.DoesNotContain("id", propertyNames);
             Assert.DoesNotContain("updateuser", propertyNames);
             Assert.DoesNotContain("reviewstatus", propertyNames);

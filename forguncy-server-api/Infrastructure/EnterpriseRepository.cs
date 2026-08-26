@@ -48,6 +48,11 @@ public sealed class EnterpriseRepository : IEnterpriseRepository
         }
 
         var profile = MapProfile(row);
+        var regionName = await ReadRegionNameAsync(client, profile.Region, cancellationToken);
+        if (!string.IsNullOrWhiteSpace(regionName))
+        {
+            profile.RegionName = regionName!;
+        }
         profile.Phone = await ReadPhoneAsync(client, normalizedCreditCode, cancellationToken);
         return profile;
     }
@@ -64,22 +69,48 @@ public sealed class EnterpriseRepository : IEnterpriseRepository
         return phone ?? string.Empty;
     }
 
+    private static async Task<string?> ReadRegionNameAsync(
+        SqlSugarClient client,
+        string region,
+        CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        var regionName = await BuildRegionNameLookupQuery(client, region)
+            .FirstAsync();
+        cancellationToken.ThrowIfCancellationRequested();
+        if (string.IsNullOrWhiteSpace(regionName))
+        {
+            return null;
+        }
+
+        return regionName!.Trim();
+    }
+
     private static ISugarQueryable<string?> BuildPhoneLookupQuery(SqlSugarClient client, string creditCode) =>
         client.Queryable<LandDemandRecord>()
             .Where(record => record.Creditcode == creditCode)
             .Select(record => record.Phone);
 
+    private static ISugarQueryable<string?> BuildRegionNameLookupQuery(
+        SqlSugarClient client,
+        string region) =>
+        client.Queryable<TownRegionRow>()
+            .Where(town => town.Id == region)
+            .Select(town => town.Name);
+
     private static ISugarQueryable<EnterpriseLookupRow> BuildLookupQuery(SqlSugarClient client, string creditCode) =>
         client.Queryable<EnterpriseRow>()
             .InnerJoin<RegionRow>((enterprise, region) => enterprise.CountyId == region.Id)
-            .Where((enterprise, region) => enterprise.CreditCode == creditCode && enterprise.Scale == 1)
-            .Select((enterprise, region) => new EnterpriseLookupRow
+            .LeftJoin<TownRegionRow>((enterprise, region, town) => enterprise.Region == town.Id)
+            .Where((enterprise, region, town) => enterprise.CreditCode == creditCode && enterprise.Scale == 1)
+            .Select((enterprise, region, town) => new EnterpriseLookupRow
             {
                 UserId = enterprise.Id,
                 CreditCode = enterprise.CreditCode,
                 BusinessName = enterprise.BusinessName,
                 CountyName = region.Name,
-                Region = enterprise.Region
+                Region = enterprise.Region,
+                RegionName = town.Name
             });
 
     private static ISugarQueryable<EnterpriseLookupRow> BuildLookupByKeywordQuery(
@@ -135,6 +166,16 @@ public sealed class EnterpriseRepository : IEnterpriseRepository
         public string Name { get; set; } = string.Empty;
     }
 
+    [SugarTable("yj_regioninfo")]
+    private sealed class TownRegionRow
+    {
+        [SugarColumn(ColumnName = "id")]
+        public string Id { get; set; } = string.Empty;
+
+        [SugarColumn(ColumnName = "name")]
+        public string? Name { get; set; }
+    }
+
     private sealed class EnterpriseLookupRow
     {
         public int UserId { get; set; }
@@ -146,6 +187,8 @@ public sealed class EnterpriseRepository : IEnterpriseRepository
         public string CountyName { get; set; } = string.Empty;
 
         public string Region { get; set; } = string.Empty;
+
+        public string? RegionName { get; set; }
     }
 
     private static EnterpriseProfile MapProfile(EnterpriseLookupRow row) => new()
@@ -154,6 +197,7 @@ public sealed class EnterpriseRepository : IEnterpriseRepository
         CreditCode = row.CreditCode,
         BusinessName = row.BusinessName,
         CountyName = row.CountyName,
-        Region = row.Region
+        Region = row.Region,
+        RegionName = string.IsNullOrWhiteSpace(row.RegionName) ? row.Region : row.RegionName ?? row.Region
     };
 }

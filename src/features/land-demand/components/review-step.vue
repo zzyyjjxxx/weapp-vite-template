@@ -6,6 +6,7 @@ import { buildReviewGroups } from '../review'
 
 const props = defineProps<{
   form: LandDemandForm
+  regionName?: string
   accepted: boolean
   acceptanceError?: string
   submitting?: boolean
@@ -33,7 +34,7 @@ defineComponentJson({ component: true, styleIsolation: 'apply-shared' })
       </view>
     </view>
     <view
-      v-for="(group, groupIndex) in buildReviewGroups(props.form)"
+      v-for="(group, groupIndex) in buildReviewGroups(props.form, props.regionName)"
       :key="group.step"
       class="review-step__group u-card"
     >

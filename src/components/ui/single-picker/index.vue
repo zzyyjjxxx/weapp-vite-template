@@ -77,7 +77,7 @@ function confirm(detail: unknown): void {
       t-class-note="field-selector__note"
       arrow
       hover
-      @tap="open"
+      @click="open"
     >
       <template #description>
         <text v-if="errorText" class="field__error field__error--inside-cell">{{ errorText }}</text>

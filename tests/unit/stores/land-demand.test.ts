@@ -41,6 +41,8 @@ const form: LandDemandForm = {
   pred_tax: '100',
   pred_rdex: '200',
   pred_unitenergy: '3',
+  tax_year: '1200000',
+  tax_annex: 'tax-proof.pdf',
   projectdata: '项目建设内容',
   contact: enterprise.contact,
   office: enterprise.office,

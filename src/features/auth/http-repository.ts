@@ -78,6 +78,7 @@ function readEnterpriseInfo(value: unknown): EnterpriseInfo {
     creditcode: readString(value.creditcode, 'creditcode'),
     county: readString(value.county, 'county'),
     region: readString(value.region, 'region'),
+    regionName: typeof value.region_name === 'string' ? value.region_name : undefined,
     phone: typeof value.phone === 'string' ? value.phone : '',
   }
 }
@@ -109,6 +110,7 @@ function mapEnterpriseProfile(
     creditcode: info.creditcode,
     county: info.county,
     region: info.region,
+    regionName: info.regionName,
     // getinfo may include the phone saved with the enterprise's land-demand
     // record. Keep an unsaved local value only when the server has no value.
     contact: previous?.contact ?? '',

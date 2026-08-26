@@ -31,6 +31,8 @@ const STEPS: Readonly<Record<Field, 1 | 2 | 3 | 4>> = {
   pred_tax: 3,
   pred_rdex: 3,
   pred_unitenergy: 3,
+  tax_year: 1,
+  tax_annex: 1,
   projectdata: 3,
   contact: 4,
   office: 4,
@@ -38,7 +40,7 @@ const STEPS: Readonly<Record<Field, 1 | 2 | 3 | 4>> = {
 }
 
 const PROGRESS_FIELDS: Readonly<Record<1 | 2 | 3 | 4, readonly Field[]>> = {
-  1: ['county', 'region', 'businessname', 'creditcode'],
+  1: ['county', 'region', 'businessname', 'creditcode', 'tax_year', 'tax_annex'],
   2: [
     'area',
     'building_area',
@@ -78,6 +80,7 @@ const NUMERIC_FIELDS = new Set<Field>([
   'pred_tax',
   'pred_rdex',
   'pred_unitenergy',
+  'tax_year',
 ])
 const DATE_FIELDS = new Set<Field>(['expect_time'])
 const DECIMAL_20_6_FIELDS = new Set<Field>([
@@ -86,6 +89,7 @@ const DECIMAL_20_6_FIELDS = new Set<Field>([
   'pred_tax',
   'pred_rdex',
   'pred_unitenergy',
+  'tax_year',
 ])
 const DECIMAL_10_2_FIELDS = new Set<Field>([
   'building_area',
@@ -251,6 +255,8 @@ export function validateSubmission(form: LandDemandForm): FieldError[] {
     ...(form.is_deploy === '是' ? ['deploy_park' as const] : []),
     'is_specialuse',
     ...(form.is_specialuse === '是' ? ['deploy_landtype' as const] : []),
+    'tax_year',
+    'tax_annex',
     'investment',
     'project_hydm',
     'keyindustry',

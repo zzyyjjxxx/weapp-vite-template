@@ -28,6 +28,8 @@ const validForm: LandDemandForm = {
   pred_tax: '100',
   pred_rdex: '200',
   pred_unitenergy: '3',
+  tax_year: '1200000',
+  tax_annex: 'tax-proof.pdf',
   projectdata: '建设智能机器人生产线',
   contact: '张示例',
   office: '法定代表人',
@@ -44,6 +46,10 @@ describe('land demand review', () => {
       .toBe('运动机织服装制造（1811）')
     expect(items.find(item => item.field === 'expect_park')?.value).toBe('海曙区')
     expect(items.find(item => item.field === 'deploy_park')?.value).toBe('江北区')
+    expect(items.find(item => item.field === 'tax_year')?.value).toBe('1200000元')
+    expect(items.find(item => item.field === 'tax_annex')?.value).toBe('tax-proof.pdf')
+    expect(buildReviewGroups(validForm, '鄞州区首南街道')[0]?.items.find(item => item.field === 'region')?.value)
+      .toBe('鄞州区首南街道')
   })
 
   it('suppresses conditionally irrelevant values but always keeps height and weight', () => {

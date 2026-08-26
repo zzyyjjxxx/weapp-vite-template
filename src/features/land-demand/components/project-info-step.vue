@@ -93,7 +93,7 @@ function changeIndustry(detail: unknown): void {
         t-class-note="field-selector__note"
         required
         arrow
-        @tap="openIndustrySelector"
+        @click="openIndustrySelector"
       >
         <template #description>
           <text v-if="fieldError('project_hydm')" class="field__error field__error--inside-cell">{{ fieldError('project_hydm') }}</text>
@@ -203,7 +203,7 @@ function changeIndustry(detail: unknown): void {
         data-testid="projectdata"
         label=""
         :value="props.form.projectdata"
-        placeholder="请说明主要产品、建设规模和工艺"
+        placeholder="项目拟新增**、**等设备，采用***的生产工艺，形成年产**件（套、台）的**（主要产品）的生产能力。"
         @change="changeText('projectdata', $event)"
       />
     </view>

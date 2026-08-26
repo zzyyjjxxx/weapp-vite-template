@@ -74,6 +74,12 @@ public sealed class LandDemandRecord
     [SugarColumn(ColumnName = "pred_unitenergy")]
     public decimal? PredUnitenergy { get; set; }
 
+    [SugarColumn(ColumnName = "tax_year")]
+    public decimal? TaxYear { get; set; }
+
+    [SugarColumn(ColumnName = "tax_annex")]
+    public string? TaxAnnex { get; set; }
+
     [SugarColumn(ColumnName = "projectdata")]
     public string? Projectdata { get; set; }
 

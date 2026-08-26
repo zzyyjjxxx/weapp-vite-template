@@ -25,7 +25,7 @@ public sealed class LandDemandApiSurfaceTests
         "expect_time", "futureindustry", "investment",
         "is_deploy", "is_specialuse", "keyindustry", "landusedemand", "office",
         "phone", "pred_rdex", "pred_tax", "pred_unitenergy", "pred_ys", "project_hydm",
-        "projectdata", "region", "updatetime"
+        "projectdata", "region", "tax_annex", "tax_year", "updatetime"
     };
 
     private static readonly string[] WritableProperties =
@@ -34,7 +34,7 @@ public sealed class LandDemandApiSurfaceTests
         "deploy_weight", "expect_park", "expect_time",
         "futureindustry", "investment", "is_deploy", "is_specialuse",
         "keyindustry", "landusedemand", "office", "phone", "pred_rdex", "pred_tax",
-        "pred_unitenergy", "pred_ys", "project_hydm", "projectdata"
+        "pred_unitenergy", "pred_ys", "project_hydm", "projectdata", "tax_annex", "tax_year"
     };
 
     private static readonly string[] ForbiddenInternalProperties =
@@ -91,8 +91,8 @@ public sealed class LandDemandApiSurfaceTests
 
         Assert.Equal(ResponseProperties, responseProperties);
         Assert.Equal(WritableProperties, writableProperties);
-        Assert.Equal(28, responseProperties.Length);
-        Assert.Equal(23, writableProperties.Length);
+        Assert.Equal(30, responseProperties.Length);
+        Assert.Equal(25, writableProperties.Length);
         Assert.DoesNotContain(responseProperties, property => property is null);
         foreach (var forbidden in ForbiddenInternalProperties)
         {
@@ -193,7 +193,7 @@ public sealed class LandDemandApiSurfaceTests
         Assert.Equal("new filing", json["projectdata"]?.Value<string>());
         Assert.Equal("91330200SYNTHETIC", json["creditcode"]?.Value<string>());
         Assert.Equal(OleDate(2026, 8, 6, 0, 0, 0), json["updatetime"]?.Value<string>());
-        Assert.Equal(28, json.Properties().Count());
+        Assert.Equal(30, json.Properties().Count());
     }
 
     [Fact]

@@ -25,6 +25,7 @@ const DECIMAL_FIELDS = [
   'pred_tax',
   'pred_rdex',
   'pred_unitenergy',
+  'tax_year',
 ] as const
 
 const TEXT_FIELDS = [
@@ -37,6 +38,7 @@ const TEXT_FIELDS = [
   'project_hydm',
   'keyindustry',
   'futureindustry',
+  'tax_annex',
   'projectdata',
   'contact',
   'office',
@@ -190,6 +192,8 @@ function mapRecord(value: unknown): LandDemandRecord {
     pred_tax: readDecimalString(record.pred_tax),
     pred_rdex: readDecimalString(record.pred_rdex),
     pred_unitenergy: readDecimalString(record.pred_unitenergy),
+    tax_year: readDecimalString(record.tax_year),
+    tax_annex: readString(record.tax_annex),
     projectdata: readString(record.projectdata),
     contact: readString(record.contact),
     office: readString(record.office),

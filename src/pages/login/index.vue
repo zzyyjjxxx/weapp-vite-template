@@ -62,7 +62,7 @@ function updatePassword(detail: unknown): void {
 }
 
 function validate(input: LoginInput): boolean {
-  usernameError.value = input.username ? '' : '请输入法人手机号或统一社会信用代码'
+  usernameError.value = input.username ? '' : '请输入法人手机号/统一社会信用代码'
   passwordError.value = input.password ? '' : '请输入密码'
   return !usernameError.value && !passwordError.value
 }
@@ -97,10 +97,10 @@ async function submit(): Promise<void> {
   <view class="login">
     <view class="login__hero">
       <view class="login__hero-copy">
-        <text class="login__eyebrow">ENTERPRISE LAND SERVICE</text>
-        <text class="login__headline">欢迎登录</text>
+        <text class="login__eyebrow">ENTERPRISE LAND DEMAND FILING SERVICE</text>
+        <text class="login__brand-name">企业用地需求填报服务</text>
         <view class="login__accent" />
-        <text class="login__subline">企业用地需求在线填报服务</text>
+        <text class="login__headline">欢迎登录</text>
       </view>
       <image
         class="login__illustration"
@@ -125,7 +125,7 @@ async function submit(): Promise<void> {
           :maxlength="32"
           status="default"
           tips=""
-          placeholder="请输入法人手机号或统一社会信用代码"
+          placeholder="法人手机号/统一社会信用代码"
           @change="updateUsername"
         >
           <template #prefix-icon>
@@ -210,29 +210,32 @@ async function submit(): Promise<void> {
 .login__hero-copy {
   position: absolute;
   top: 42rpx;
+  right: $space-4;
   left: $space-4;
   z-index: 2;
 }
 
 .login__eyebrow,
-.login__headline,
-.login__subline {
+.login__brand-name,
+.login__headline {
   display: block;
 }
 
 .login__eyebrow {
-  font-size: 20rpx;
+  font-size: 15rpx;
   font-weight: 700;
   color: $color-primary;
-  letter-spacing: 3rpx;
+  letter-spacing: 2rpx;
+  white-space: nowrap;
 }
 
-.login__headline {
+.login__brand-name {
   margin-top: $space-2;
-  font-size: 58rpx;
+  font-size: 50rpx;
   font-weight: 800;
   line-height: 1.2;
-  color: #183a76;
+  color: $color-primary-dark;
+  letter-spacing: 1rpx;
 }
 
 .login__accent {
@@ -243,10 +246,12 @@ async function submit(): Promise<void> {
   border-radius: 999rpx;
 }
 
-.login__subline {
-  margin-top: $space-3;
-  font-size: 27rpx;
-  color: $color-text-secondary;
+.login__headline {
+  margin-top: $space-2;
+  font-size: 32rpx;
+  font-weight: 600;
+  line-height: 1.35;
+  color: $color-text;
 }
 
 .login__illustration {

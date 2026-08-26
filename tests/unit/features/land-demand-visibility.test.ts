@@ -30,6 +30,8 @@ const form: LandDemandForm = {
   pred_tax: '100',
   pred_rdex: '200',
   pred_unitenergy: '3',
+  tax_year: '',
+  tax_annex: '',
   projectdata: '项目建设内容',
   contact: '张三',
   office: '总经理',
@@ -44,6 +46,10 @@ describe('land demand field visibility transitions', () => {
 
   it('toggles an already selected whole-city choice off', () => {
     expect(selectDeployPark(['330200'], '330200')).toEqual([])
+  })
+
+  it('preserves multiple regional parks while toggling the draft selection', () => {
+    expect(selectDeployPark(['330203'], '330205')).toEqual(['330203', '330205'])
   })
 
   it('does not hide or clear optional height and weight with special use', () => {

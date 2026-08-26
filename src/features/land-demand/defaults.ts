@@ -53,6 +53,8 @@ export function createLandDemandForm(
     pred_tax: '',
     pred_rdex: '',
     pred_unitenergy: '',
+    tax_year: '',
+    tax_annex: '',
     projectdata: '',
     contact: enterprise.contact,
     office: enterprise.office,
