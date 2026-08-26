@@ -37,6 +37,14 @@ const { pending: transitioning, run: runTransition } = usePageTransitionLoading(
 const phoneLoginError = ref('')
 const PASSWORD_FOCUS_DELAY_MS = 300
 let passwordFocusTimer: ReturnType<typeof setTimeout> | undefined
+
+function clearPasswordFocusTimer(): void {
+  if (passwordFocusTimer) {
+    clearTimeout(passwordFocusTimer)
+    passwordFocusTimer = undefined
+  }
+}
+
 const errorMessage = computed(() => (
   formError.value
   || phoneLoginError.value
@@ -69,9 +77,7 @@ onShow(() => {
 })
 
 onUnmounted(() => {
-  if (passwordFocusTimer) {
-    clearTimeout(passwordFocusTimer)
-  }
+  clearPasswordFocusTimer()
 })
 
 function updateUsername(detail: unknown): void {
@@ -100,11 +106,13 @@ function handlePasswordTap(): void {
     return
   }
 
-  if (passwordFocusTimer) {
-    clearTimeout(passwordFocusTimer)
-  }
+  clearPasswordFocusTimer()
   passwordFocusTimer = setTimeout(() => {
+    passwordFocusTimer = undefined
     void nextTick(() => {
+      if (passwordFocus.value) {
+        return
+      }
       passwordFocus.value = true
       logPasswordInputLifecycle('focus-requested', {
         focusRequested: passwordFocus.value,
@@ -115,8 +123,10 @@ function handlePasswordTap(): void {
 }
 
 function handlePasswordFocus(): void {
+  clearPasswordFocusTimer()
+  passwordFocus.value = true
   logPasswordInputLifecycle('focus', {
-    focusRequested: passwordFocus.value,
+    focusRequested: true,
   })
 }
 
@@ -244,6 +254,7 @@ async function handleWechatPhoneNumber(detail: unknown): Promise<void> {
             :maxlength="32"
             always-embed
             placeholder="法人手机号/统一社会信用代码"
+            placeholder-class="login__input-placeholder"
             @input="updateUsername"
           >
         </view>
@@ -265,6 +276,7 @@ async function handleWechatPhoneNumber(detail: unknown): Promise<void> {
             always-embed
             :focus="passwordFocus"
             placeholder="请输入密码"
+            placeholder-class="login__input-placeholder"
             @input="updatePassword"
             @tap="handlePasswordTap"
             @focus="handlePasswordFocus"
@@ -480,14 +492,22 @@ async function handleWechatPhoneNumber(detail: unknown): Promise<void> {
   display: block;
   flex: 1;
   min-width: 0;
-  min-height: 48rpx;
+  height: 48rpx;
   padding: 0;
   margin: 0;
   font-size: 32rpx;
+  font-weight: 400;
   line-height: 48rpx;
   color: $color-text;
   background: transparent;
   border: 0;
+}
+
+.login__input-placeholder {
+  font-size: 32rpx;
+  font-weight: 400;
+  line-height: 48rpx;
+  color: $color-text-placeholder;
 }
 
 .login__input-control::placeholder {

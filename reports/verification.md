@@ -3916,3 +3916,24 @@ current worktree so the new `dist` output is loaded.
 | `pnpm verify:generated-runtime` | 0 | Generated runtime contract verified。 |
 | `pnpm analyze:budget` | 0 | 包体预算检查通过。 |
 | 生成登录页 WXML 核对 | 0 | 密码节点包含 `focus`、`bindtap`、`bindfocus`、`bindblur` 和 `bindkeyboardheightchange`。 |
+
+## 小米密码输入焦点闪动与占位文字统一（2026-08-26，实际结果）
+
+- 根据真机日志确认第一次点击顺序为 `focus(false) -> blur(false)`，随后延迟逻辑再次触发 `focus(true)`；双重焦点切换就是“请输入密码”闪动两次的直接原因。
+- 密码 `focus` 事件现在立即同步 `passwordFocus=true` 并取消延迟计时器；仅在首次没有获得焦点时保留 300ms 重试，避免正常路径再次 blur/focus。
+- 账号和密码原生输入均增加 `placeholder-class`，并统一占位文字的 `32rpx`、`400`、`48rpx` 样式；密码安全键盘和密码掩码保持不变。
+- 本轮重新构建后的 WXML/WXSS 已核对；尚未在小米真机上确认最终视觉效果，仍需重新编译后验证。
+
+| 命令 / 检查 | 退出码 | 实际结果 |
+| --- | ---: | --- |
+| `pnpm exec vitest run tests/unit/features/product-navigation.test.ts`（RED） | 1 | 焦点同步和占位样式回归断言按预期失败。 |
+| `pnpm exec vitest run tests/unit/features/product-navigation.test.ts`（GREEN） | 0 | 1 个测试文件、4 个测试通过。 |
+| `pnpm test` | 0 | 45 个测试文件、243 个测试通过。 |
+| `pnpm typecheck:app` | 0 | Vue 应用 TypeScript 检查通过。 |
+| `pnpm typecheck:e2e` | 0 | E2E TypeScript 检查通过。 |
+| `pnpm lint` | 0 | 产品 ESLint 零警告通过。 |
+| `pnpm stylelint` | 0 | 样式检查通过。 |
+| `pnpm build` | 0 | 微信小程序构建完成；主包 834 KB。 |
+| `pnpm verify:generated-runtime` | 0 | Generated runtime contract verified。 |
+| `pnpm analyze:budget` | 0 | 包体预算检查通过。 |
+| 生成登录页 WXML/WXSS 核对 | 0 | 两个输入使用 `login__input-placeholder`；密码节点保留 `focus="{{passwordFocus}}"`。 |
