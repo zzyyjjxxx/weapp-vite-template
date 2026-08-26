@@ -3384,6 +3384,26 @@ current worktree so the new `dist` output is loaded.
 | `pnpm verify:generated-runtime` | 0 | Generated runtime contract verified。 |
 | `pnpm analyze:budget` | 0 | 包体预算检查通过。 |
 
+## 登录页账号切换密码键盘兼容修复（2026-08-26，实际结果）
+
+- 定位为登录页使用 TDesign `t-input` 包装微信原生 `<input>` 时，账号文本框切换到密码框会触发 iOS 微信输入框同层状态切换；`always-embed` 默认关闭，首次点击可能只完成焦点/输入层切换，键盘没有立即弹出。
+- 为用户名和密码两个 `t-input` 都启用 `always-embed`，让两个输入框保持一致的原生同层行为；未修改登录请求、密码校验、微信手机号登录或服务端逻辑。
+- 构建后的 `dist/pages/login/index.wxml` 已确认用户名和密码节点均生成 `always-embed`；未执行微信开发者工具实时点击或真机键盘验收，静态结果不替代设备验证。
+
+| 命令 / 检查 | 退出码 | 实际结果 |
+| --- | ---: | --- |
+| `pnpm exec vitest run tests/unit/features/product-navigation.test.ts`（RED） | 1 | 新增的两个 `always-embed` 回归断言按预期失败。 |
+| `pnpm exec vitest run tests/unit/features/product-navigation.test.ts`（GREEN） | 0 | 1 个测试文件、4 个测试通过。 |
+| `pnpm test` | 0 | 45 个测试文件、243 个测试通过。 |
+| `pnpm typecheck:app` | 0 | Vue 应用 TypeScript 检查通过。 |
+| `pnpm typecheck:e2e` | 0 | E2E TypeScript 检查通过。 |
+| `pnpm lint` | 0 | 产品 ESLint 零警告通过。 |
+| `pnpm stylelint` | 0 | 样式检查通过。 |
+| `pnpm build` | 0 | 微信小程序构建完成；主包 830 KB。 |
+| `pnpm verify:generated-runtime` | 0 | Generated runtime contract verified。 |
+| `pnpm analyze:budget` | 0 | 包体预算检查通过。 |
+| 生成登录页 WXML 核对 | 0 | 两个 `t-input` 均包含 `always-embed`。 |
+
 ## 完税证明文件选择与预览元数据修复（2026-08-26，实际结果）
 
 - 根因是选择文件后父表单同步触发了 `tax_annex` 监听器，监听器按临时路径重新构造文件项，丢失了原始文件名和扩展名；TDesign 因此无法显示 Excel/PDF/Word 对应图标。

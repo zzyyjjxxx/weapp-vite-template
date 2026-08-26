@@ -176,6 +176,7 @@ async function handleWechatPhoneNumber(detail: unknown): Promise<void> {
           data-testid="username"
           :value="username"
           :maxlength="32"
+          always-embed
           status="default"
           tips=""
           placeholder="法人手机号/统一社会信用代码"
@@ -196,6 +197,7 @@ async function handleWechatPhoneNumber(detail: unknown): Promise<void> {
           type="password"
           :value="password"
           :maxlength="64"
+          always-embed
           status="default"
           tips=""
           placeholder="请输入密码"

@@ -24,6 +24,8 @@ describe('product navigation source contract', () => {
     expect(login).toContain('tips=""')
     expect(login).toContain('status="default"')
     expect(login).toContain('v-if="passwordError" class="login__field-error"')
+    expect(login).toMatch(/<t-input[\s\S]*data-testid="username"[\s\S]*always-embed/)
+    expect(login).toMatch(/<t-input[\s\S]*data-testid="password"[\s\S]*always-embed/)
     expect(login).toContain('const username = ref(\'\')')
     expect(login).toContain('const password = ref(\'\')')
     expect(login).not.toContain('const username = ref(\'demo\')')
