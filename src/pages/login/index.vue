@@ -8,6 +8,7 @@ import { useLoginMutation, useWechatPhoneLoginMutation } from '@/features/auth/q
 import {
   readStringDetail,
   readWechatPhoneCodeDetail,
+  summarizeStringInputDetail,
   summarizeWechatPhoneCodeDetail,
 } from '@/platform/event-detail'
 import { usePageTransitionLoading } from '@/platform/page-transition'
@@ -80,14 +81,27 @@ onUnmounted(() => {
   clearPasswordFocusTimer()
 })
 
+function logLoginInputValueUpdate(field: 'username' | 'password', detail: unknown, value: string): void {
+  // eslint-disable-next-line no-console
+  console.info('[login-input] value update', {
+    field,
+    ...summarizeStringInputDetail(detail),
+    normalizedValueLength: value.length,
+  })
+}
+
 function updateUsername(detail: unknown): void {
-  username.value = readStringDetail(detail)
+  const value = readStringDetail(detail)
+  logLoginInputValueUpdate('username', detail, value)
+  username.value = value
   usernameError.value = ''
   phoneLoginError.value = ''
 }
 
 function updatePassword(detail: unknown): void {
-  password.value = readStringDetail(detail)
+  const value = readStringDetail(detail)
+  logLoginInputValueUpdate('password', detail, value)
+  password.value = value
   passwordError.value = ''
   phoneLoginError.value = ''
 }
@@ -162,7 +176,14 @@ async function submit(): Promise<void> {
     username: username.value.trim(),
     password: password.value,
   }
-  if (!validate(input)) {
+  const valid = validate(input)
+  // eslint-disable-next-line no-console
+  console.info('[login-input] submit validation', {
+    usernameLength: input.username.length,
+    passwordLength: input.password.length,
+    valid,
+  })
+  if (!valid) {
     return
   }
 
@@ -254,6 +275,7 @@ async function handleWechatPhoneNumber(detail: unknown): Promise<void> {
             placeholder="法人手机号/统一社会信用代码"
             placeholder-class="login__input-placeholder"
             @input="updateUsername"
+            @change="updateUsername"
           >
         </view>
       </view>
@@ -276,6 +298,7 @@ async function handleWechatPhoneNumber(detail: unknown): Promise<void> {
             placeholder="请输入密码"
             placeholder-class="login__input-placeholder"
             @input="updatePassword"
+            @change="updatePassword"
             @tap="handlePasswordTap"
             @focus="handlePasswordFocus"
             @blur="handlePasswordBlur"

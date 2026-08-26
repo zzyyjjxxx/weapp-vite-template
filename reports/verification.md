@@ -3384,6 +3384,25 @@ current worktree so the new `dist` output is loaded.
 | `pnpm verify:generated-runtime` | 0 | Generated runtime contract verified。 |
 | `pnpm analyze:budget` | 0 | 包体预算检查通过。 |
 
+## 登录输入状态诊断与 change 兜底（2026-08-26，实际结果）
+
+- 用户真机截图再次确认：原生输入框显示手机号和密码，但页面校验仍显示两项为空；这表示校验读取的响应式状态没有收到输入事件值，并不表示用户没有输入。
+- 登录页原生输入增加 `change` 事件兜底，并增加不记录账号、密码内容的诊断日志：输入日志仅输出事件形状、字段名和长度；提交日志仅输出账号长度、密码长度及 `valid` 结果。
+- 诊断逻辑放在 `src/platform/event-detail.ts`，页面不直接读取 `.detail`，保持生成运行时事件解包契约。
+- 最终生成包已确认包含 `bindinput`、`bindchange` 和诊断日志；尚未在用户小米真机上重新编译并读取新日志，因此真机验收仍待执行。
+
+| 命令 / 检查 | 退出码 | 实际结果 |
+| --- | ---: | --- |
+| `pnpm exec vitest run tests/unit/platform/event-detail.test.ts tests/unit/features/product-navigation.test.ts` | 0 | 2 个测试文件、10 个测试通过。 |
+| `pnpm test` | 0 | 45 个测试文件、243 个测试通过。 |
+| `pnpm typecheck` | 0 | 应用与 E2E TypeScript 检查通过。 |
+| `pnpm lint` | 0 | 产品 ESLint 零警告通过。 |
+| `pnpm stylelint` | 0 | 样式检查通过。 |
+| `pnpm build` | 0 | 微信小程序构建通过，主包 836 KB。 |
+| `pnpm verify:generated-runtime`（最终） | 0 | Generated runtime contract verified。 |
+| `pnpm verify:generated-runtime`（诊断代码首次放在页面层） | 1 | 契约检测到生成页面直接出现 `.detail`；已将诊断逻辑移入事件适配层后重新通过。 |
+| `pnpm analyze:budget` | 0 | 包体预算检查通过。 |
+
 ## 登录原生输入值与校验状态不同步修复（2026-08-26，实际结果）
 
 - 真机截图显示输入框中已有账号和密码，但提交校验仍提示两项为空。

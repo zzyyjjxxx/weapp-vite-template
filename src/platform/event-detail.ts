@@ -53,6 +53,26 @@ export function readStringDetail(detail: unknown): string {
   return ''
 }
 
+export function summarizeStringInputDetail(detail: unknown): Record<string, unknown> {
+  const event = isObject(detail) ? detail as NativeInputEvent & DetailValue : undefined
+  const nestedDetail = event && isObject(event.detail) ? event.detail : undefined
+  const target = event && isObject(event.target) ? event.target : undefined
+  const currentTarget = event && isObject(event.currentTarget) ? event.currentTarget : undefined
+  const stringLength = (value: unknown): number | null => (
+    typeof value === 'string' ? value.length : null
+  )
+  return {
+    shape: event ? 'object' : typeof detail,
+    keys: event ? Object.keys(event).slice(0, 12) : [],
+    directValueLength: stringLength(event?.value),
+    detailKeys: nestedDetail ? Object.keys(nestedDetail).slice(0, 12) : [],
+    detailValueLength: stringLength(nestedDetail && (nestedDetail as DetailValue).value),
+    targetKeys: target ? Object.keys(target).slice(0, 12) : [],
+    targetValueLength: stringLength((target as DetailValue | undefined)?.value),
+    currentTargetValueLength: stringLength((currentTarget as DetailValue | undefined)?.value),
+  }
+}
+
 export function readWechatPhoneCodeDetail(detail: unknown): {
   code: string
   error: string

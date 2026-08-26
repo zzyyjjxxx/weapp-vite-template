@@ -7,6 +7,7 @@ import {
   readStringArrayDetail,
   readStringDetail,
   readWechatPhoneCodeDetail,
+  summarizeStringInputDetail,
   summarizeWechatPhoneCodeDetail,
 } from '@/platform/event-detail'
 
@@ -19,6 +20,25 @@ describe('Wevu event detail helpers', () => {
       .toEqual(['330203', '330205'])
     expect(readPickerValueDetail({ value: ['330203'], label: ['海曙区'] }))
       .toBe('330203')
+  })
+
+  it('summarizes native input event shapes without exposing input values', () => {
+    const summary = summarizeStringInputDetail({
+      detail: { value: 'secret' },
+      target: { value: 'secret' },
+    })
+
+    expect(summary).toEqual({
+      shape: 'object',
+      keys: ['detail', 'target'],
+      directValueLength: null,
+      detailKeys: ['value'],
+      detailValueLength: 6,
+      targetKeys: ['value'],
+      targetValueLength: 6,
+      currentTargetValueLength: null,
+    })
+    expect(JSON.stringify(summary)).not.toContain('secret')
   })
 
   it('reads checkbox values without expecting a native event wrapper', () => {
