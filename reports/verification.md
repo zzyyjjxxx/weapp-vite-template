@@ -3896,3 +3896,23 @@ current worktree so the new `dist` output is loaded.
 | `pnpm build` | 0 | 微信小程序构建通过；主包 823 KB。 |
 | `pnpm verify:generated-runtime` | 0 | Generated runtime contract verified。 |
 | `pnpm analyze:budget` | 0 | 包体预算检查通过。 |
+
+## 小米 Android 密码安全键盘首次焦点修复（2026-08-26，实际结果）
+
+- 用户反馈确认：用户名一次点击正常，密码字段进入微信安全键盘时仍需两次点击；因此上一版 `always-embed` 并未覆盖 Xiaomi Android 的密码焦点交接场景。
+- 为密码原生 `input` 增加点击后的 300ms 延迟 `focus` 重试，保留 `password` 安全键盘和原有密码值，不改为明文输入；同时增加不打印密码内容的 `tap`、`focus`、`blur`、`keyboardheightchange` 诊断日志。
+- 生成 WXML 已确认密码节点绑定 `focus`、`bindtap`、`bindfocus`、`bindblur` 和 `bindkeyboardheightchange`。本轮尚未在用户的小米真机上确认日志和键盘结果，静态检查不能替代真机验收。
+
+| 命令 / 检查 | 退出码 | 实际结果 |
+| --- | ---: | --- |
+| `pnpm exec vitest run tests/unit/features/product-navigation.test.ts`（RED） | 1 | 延迟 focus 和诊断事件回归断言按预期失败。 |
+| `pnpm exec vitest run tests/unit/features/product-navigation.test.ts`（GREEN） | 0 | 1 个测试文件、4 个测试通过。 |
+| `pnpm test` | 0 | 45 个测试文件、243 个测试通过。 |
+| `pnpm typecheck:app` | 0 | Vue 应用 TypeScript 检查通过。 |
+| `pnpm typecheck:e2e` | 0 | E2E TypeScript 检查通过。 |
+| `pnpm lint` | 0 | 产品 ESLint 零警告通过。 |
+| `pnpm stylelint` | 0 | 样式检查通过。 |
+| `pnpm build` | 0 | 微信小程序构建完成；主包 833 KB。 |
+| `pnpm verify:generated-runtime` | 0 | Generated runtime contract verified。 |
+| `pnpm analyze:budget` | 0 | 包体预算检查通过。 |
+| 生成登录页 WXML 核对 | 0 | 密码节点包含 `focus`、`bindtap`、`bindfocus`、`bindblur` 和 `bindkeyboardheightchange`。 |

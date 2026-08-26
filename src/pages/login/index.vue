@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { LoginInput } from '@/features/auth/models'
 
-import { computed, onLoad, onShow, ref } from 'wevu'
+import { computed, nextTick, onLoad, onShow, onUnmounted, ref } from 'wevu'
 import AppIcon from '@/components/ui/app-icon/index.vue'
 import PageTransitionLoading from '@/components/ui/page-transition-loading/index.vue'
 import { useLoginMutation, useWechatPhoneLoginMutation } from '@/features/auth/queries'
@@ -21,6 +21,7 @@ definePageJson({
 
 const username = ref('')
 const password = ref('')
+const passwordFocus = ref(false)
 const usernameError = ref('')
 const passwordError = ref('')
 const formError = ref('')
@@ -34,6 +35,8 @@ const isPending = computed(() => (
 ))
 const { pending: transitioning, run: runTransition } = usePageTransitionLoading()
 const phoneLoginError = ref('')
+const PASSWORD_FOCUS_DELAY_MS = 300
+let passwordFocusTimer: ReturnType<typeof setTimeout> | undefined
 const errorMessage = computed(() => (
   formError.value
   || phoneLoginError.value
@@ -65,6 +68,12 @@ onShow(() => {
   void redirectIfAuthenticated()
 })
 
+onUnmounted(() => {
+  if (passwordFocusTimer) {
+    clearTimeout(passwordFocusTimer)
+  }
+})
+
 function updateUsername(detail: unknown): void {
   username.value = readStringDetail(detail)
   usernameError.value = ''
@@ -75,6 +84,57 @@ function updatePassword(detail: unknown): void {
   password.value = readStringDetail(detail)
   passwordError.value = ''
   phoneLoginError.value = ''
+}
+
+function logPasswordInputLifecycle(event: string, payload: Record<string, unknown> = {}): void {
+  // eslint-disable-next-line no-console
+  console.info('[login-input] password lifecycle', { event, ...payload })
+}
+
+function handlePasswordTap(): void {
+  logPasswordInputLifecycle('tap', {
+    focusRequested: passwordFocus.value,
+    focusDelayMs: PASSWORD_FOCUS_DELAY_MS,
+  })
+  if (passwordFocus.value) {
+    return
+  }
+
+  if (passwordFocusTimer) {
+    clearTimeout(passwordFocusTimer)
+  }
+  passwordFocusTimer = setTimeout(() => {
+    void nextTick(() => {
+      passwordFocus.value = true
+      logPasswordInputLifecycle('focus-requested', {
+        focusRequested: passwordFocus.value,
+        focusDelayMs: PASSWORD_FOCUS_DELAY_MS,
+      })
+    })
+  }, PASSWORD_FOCUS_DELAY_MS)
+}
+
+function handlePasswordFocus(): void {
+  logPasswordInputLifecycle('focus', {
+    focusRequested: passwordFocus.value,
+  })
+}
+
+function handlePasswordBlur(): void {
+  passwordFocus.value = false
+  logPasswordInputLifecycle('blur', {
+    focusRequested: passwordFocus.value,
+  })
+}
+
+function handlePasswordKeyboardHeightChange(detail: unknown): void {
+  const payload = detail && typeof detail === 'object'
+    ? detail as Record<string, unknown>
+    : {}
+  logPasswordInputLifecycle('keyboardheightchange', {
+    height: typeof payload.height === 'number' ? payload.height : null,
+    duration: typeof payload.duration === 'number' ? payload.duration : null,
+  })
 }
 
 function validate(input: LoginInput): boolean {
@@ -203,8 +263,13 @@ async function handleWechatPhoneNumber(detail: unknown): Promise<void> {
             :value="password"
             :maxlength="64"
             always-embed
+            :focus="passwordFocus"
             placeholder="请输入密码"
             @input="updatePassword"
+            @tap="handlePasswordTap"
+            @focus="handlePasswordFocus"
+            @blur="handlePasswordBlur"
+            @keyboardheightchange="handlePasswordKeyboardHeightChange"
           >
         </view>
       </view>
