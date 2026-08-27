@@ -4093,3 +4093,18 @@ current worktree so the new `dist` output is loaded.
 | `pnpm verify:generated-runtime` | 0 | Generated runtime contract verified。 |
 | 生成 WXML 核对 | 0 | `basic-info-step.wxml` 已生成 `max="{{1}}"`、`grid-config`、`config`、`source="messageFile"`、`bindsuccess` 和 `bindremove`；业务页面未生成 `style="width:25%;"`。 |
 | `git diff --check` | 0 | 无空白错误；仅有 Windows LF→CRLF 转换提示。 |
+
+## 完税证明网格避免父容器压缩卡片（2026-08-27，实际结果）
+
+- 定位到 TDesign `column: 0` 的实际行为：它会切换为横向滚动容器，并不是自动换行方案。
+- 完税证明已限制为单文件，因此将 `gridConfig.column` 调整为 `1`；上传卡片继续保持 `160rpx × 160rpx`，不再被四列 `25%` 网格压缩或裁切。
+- 未修改 TDesign 上传卡片的尺寸、圆角、背景或组件内部样式；多文件场景若需要按容器自动换列，TDesign 官方 Upload 没有自动计算列数的配置，需要另行设计响应式列数。
+- 未执行微信开发者工具真机视觉验收；以下为源码、构建和生成运行时检查结果。
+
+| 命令 / 检查 | 退出码 | 实际结果 |
+| --- | ---: | --- |
+| `pnpm exec vitest run tests/unit/components/land-demand-wizard.test.ts tests/unit/features/land-demand-tax-annex.test.ts` | 0 | 2 个测试文件、39 个测试通过。 |
+| `pnpm build` | 0 | 微信小程序构建通过；主包 839 KB。 |
+| `pnpm verify:generated-runtime` | 0 | Generated runtime contract verified。 |
+| 生成 WXML/JS 核对 | 0 | `basic-info-step.js` 已生成 `column: 1`；页面仍使用 TDesign `t-upload`、`max=1` 和 `grid-config`。 |
+| `git diff --check` | 0 | 无空白错误；仅有 Windows LF→CRLF 转换提示。 |
