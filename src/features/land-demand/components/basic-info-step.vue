@@ -135,7 +135,7 @@ function removeTaxAnnex(): void {
         @change="changeText('tax_year', $event)"
       />
     </view>
-    <view id="tax-annex-field" data-testid="tax-annex-field" class="field">
+    <view id="tax-annex-field" data-testid="tax-annex-field" class="field field--control">
       <view class="field__label"><text>完税证明</text><text class="field__required">*</text></view>
       <text v-if="fieldError('tax_annex')" class="field__error field__error--before-control">{{ fieldError('tax_annex') }}</text>
       <t-upload

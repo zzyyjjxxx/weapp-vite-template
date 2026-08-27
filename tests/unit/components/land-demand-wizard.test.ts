@@ -123,6 +123,7 @@ describe('land demand wizard component contract', () => {
     expect(source).not.toContain('tax-annex-upload__hint')
     expect(source).toContain('最近年度税收（元）</text><text class="field__required">*</text>')
     expect(source).toContain('完税证明</text><text class="field__required">*</text>')
+    expect(source).toContain('id="tax-annex-field" data-testid="tax-annex-field" class="field field--control"')
   })
 
   it('uses the requested project content placeholder without changing the field styling', () => {
