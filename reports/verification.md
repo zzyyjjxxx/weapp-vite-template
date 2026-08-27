@@ -4057,7 +4057,7 @@ current worktree so the new `dist` output is loaded.
 ## 完税证明限制为单文件（2026-08-27，实际结果）
 
 - 保留 TDesign 官方上传卡片和 `messageFile` 选择行为，增加组件原生 `max=1`；`config.count=1` 继续限制单次微信文件选择数量，避免重复添加多个文件。
-- 未增加尺寸、圆角、背景或文件卡片的自定义样式；`gridConfig` 仍为官方示例的 `column=4`、`width=160`、`height=160`。
+- 未增加尺寸、圆角、背景或文件卡片的自定义样式；`gridConfig` 保留 `width=160`、`height=160`，并将 `column` 设为 `0`，让 TDesign 使用 auto-size 分支，不再生成 `style="width:25%;"`。
 - 未执行微信开发者工具真机视觉验收；静态生成产物已确认 `max="{{1}}"`，不能替代设备端验收。
 
 | 命令 / 检查 | 退出码 | 实际结果 |
@@ -4065,5 +4065,5 @@ current worktree so the new `dist` output is loaded.
 | `pnpm exec vitest run tests/unit/components/land-demand-wizard.test.ts tests/unit/features/land-demand-tax-annex.test.ts` | 0 | 2 个测试文件、39 个测试通过。 |
 | `pnpm build` | 0 | 微信小程序构建通过；主包 839 KB。 |
 | `pnpm verify:generated-runtime` | 0 | Generated runtime contract verified。 |
-| 生成 WXML 核对 | 0 | `basic-info-step.wxml` 已生成 `max="{{1}}"`、`grid-config`、`config`、`source="messageFile"`、`bindsuccess` 和 `bindremove`。 |
+| 生成 WXML 核对 | 0 | `basic-info-step.wxml` 已生成 `max="{{1}}"`、`grid-config`、`config`、`source="messageFile"`、`bindsuccess` 和 `bindremove`；业务页面未生成 `style="width:25%;"`。 |
 | `git diff --check` | 0 | 无空白错误；仅有 Windows LF→CRLF 转换提示。 |

@@ -30,7 +30,7 @@ useInvalidFieldScroll(() => props.errors ?? [], () => props.scrollRequest, {
 
 const taxAnnexFiles = ref<TaxAnnexUploadFile[]>([])
 const taxAnnexGridConfig = {
-  column: 4,
+  column: 0,
   width: 160,
   height: 160,
 }

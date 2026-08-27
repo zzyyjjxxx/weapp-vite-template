@@ -112,6 +112,7 @@ describe('land demand wizard component contract', () => {
     expect(source).toContain('<t-upload')
     expect(source).toContain('source="messageFile"')
     expect(source).toContain(':max="1"')
+    expect(source).toContain('column: 0')
     expect(source).toContain(':grid-config="taxAnnexGridConfig"')
     expect(source).toContain(':config="taxAnnexUploadConfig"')
     expect(source).toContain(':media-type="[\'video\', \'image\']"')
