@@ -41,6 +41,10 @@ describe('land demand tax annex files', () => {
     }])
   })
 
+  it('treats a missing legacy value as an empty file list', () => {
+    expect(storedTaxAnnexFiles(undefined)).toEqual([])
+  })
+
   it('keeps every selected file and restores the serialized file list', () => {
     const files = readSelectedTaxAnnexFiles({ files: [
       { name: 'report.xlsx', path: 'wxfile://tmp/report.xlsx', size: 4096 },

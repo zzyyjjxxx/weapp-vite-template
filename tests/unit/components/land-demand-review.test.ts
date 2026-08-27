@@ -65,6 +65,13 @@ describe('land demand review', () => {
       .toBe('tax-proof.pdf、report.xlsx')
   })
 
+  it('keeps the review groups renderable while an older form is being restored', () => {
+    const items = buildReviewGroups({} as LandDemandForm).flatMap(group => group.items)
+
+    expect(items).toHaveLength(26)
+    expect(items.find(item => item.field === 'tax_annex')?.value).toBe('未上传')
+  })
+
   it('suppresses conditionally irrelevant values but always keeps height and weight', () => {
     const items = buildReviewGroups({
       ...validForm,

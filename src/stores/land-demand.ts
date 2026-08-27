@@ -50,6 +50,23 @@ function withAuthenticatedIdentity(
   }
 }
 
+function mergeFormWithDefaults(
+  enterprise: EnterpriseProfile,
+  record?: LandDemandRecord,
+  draft?: Partial<LandDemandForm>,
+): LandDemandForm {
+  const defaultForm = createLandDemandForm(enterprise, record)
+  const merged = {
+    ...defaultForm,
+    ...(draft ?? {}),
+    deploy_park: Array.isArray(draft?.deploy_park)
+      ? [...draft.deploy_park]
+      : defaultForm.deploy_park,
+  } as LandDemandForm
+
+  return withAuthenticatedIdentity(cloneForm(merged), enterprise)
+}
+
 function resolveServerDraftStep(
   enterprise: EnterpriseProfile,
   record: LandDemandRecord,
@@ -75,10 +92,7 @@ export const useLandDemandStore = defineStore('land-demand', () => {
     draft?: LandDemandDraft,
   ): void {
     enterprise = { ...nextEnterprise }
-    const initializedForm = withAuthenticatedIdentity(
-      cloneForm(draft?.form ?? createLandDemandForm(nextEnterprise, record)),
-      nextEnterprise,
-    )
+    const initializedForm = mergeFormWithDefaults(nextEnterprise, record, draft?.form)
     form.value = initializedForm
     const submittedForm = record?.landusedemand === '1'
       ? withAuthenticatedIdentity(createLandDemandForm(nextEnterprise, record), nextEnterprise)

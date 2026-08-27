@@ -56,8 +56,8 @@ function normalizeFile(value: unknown): TaxAnnexUploadFile | undefined {
   return normalized
 }
 
-function storedValues(value: string): unknown[] {
-  if (!value.trim()) {
+function storedValues(value: unknown): unknown[] {
+  if (typeof value !== 'string' || !value.trim()) {
     return []
   }
 
@@ -74,13 +74,13 @@ function storedValues(value: string): unknown[] {
   return [value]
 }
 
-export function storedTaxAnnexFiles(value: string): TaxAnnexUploadFile[] {
+export function storedTaxAnnexFiles(value: unknown): TaxAnnexUploadFile[] {
   return storedValues(value)
     .map(normalizeFile)
     .filter((file): file is TaxAnnexUploadFile => file !== undefined)
 }
 
-export function storedTaxAnnexFile(value: string): TaxAnnexUploadFile[] {
+export function storedTaxAnnexFile(value: unknown): TaxAnnexUploadFile[] {
   return storedTaxAnnexFiles(value)
 }
 

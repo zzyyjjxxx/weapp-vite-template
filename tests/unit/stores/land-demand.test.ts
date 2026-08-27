@@ -188,6 +188,27 @@ describe('land demand store', () => {
     expect(store.currentStep.value).toBe(2)
   })
 
+  it('backfills fields missing from an older local draft', () => {
+    repository.setDraft(enterprise.creditcode, {
+      form: { area: '42', deploy_park: [] } as unknown as LandDemandForm,
+      currentStep: 5,
+      savedAt: 2_000,
+    })
+
+    const store = useLandDemandStore()
+    store.initializeFromLocalDraft(enterprise)
+
+    expect(store.form.value).toMatchObject({
+      businessname: enterprise.businessname,
+      creditcode: enterprise.creditcode,
+      county: enterprise.county,
+      region: enterprise.region,
+      area: '42',
+      tax_annex: '',
+    })
+    expect(store.form.value.deploy_park).toEqual([])
+  })
+
   it('promotes a complete local draft to the review progress despite stale step metadata', () => {
     repository.setDraft(enterprise.creditcode, {
       form,

@@ -3402,6 +3402,23 @@ current worktree so the new `dist` output is loaded.
 | 生成 WXML 核对 | 0 | `basic-info-step.wxml` 仅保留 TDesign `t-upload` 必要属性，未发现 `field--upload`、`tax-annex-upload__hint` 或 `grid-config`。 |
 | `git diff --check` | 0 | 无空白错误；仅有 Windows LF→CRLF 转换提示。 |
 
+## 填报信息初始化与旧草稿兼容（2026-08-27，实际结果）
+
+- 定位到上一版多文件完税证明解析对缺失 `tax_annex` 的旧草稿直接执行 `trim()`，导致 Wevu 组件运行期表达式异常；确认页的四组信息因此可能整块不渲染。
+- `storedTaxAnnexFiles` 现在对缺失或非字符串值安全返回空数组；Store 初始化时以默认表单/服务端记录补齐旧本地草稿缺失的新字段，同时继续用认证企业信息覆盖身份字段。
+- 未执行微信开发者工具真机数据恢复验收；静态检查不能证明当前设备本地草稿或服务端接口实际返回内容。
+
+| 命令 / 检查 | 退出码 | 实际结果 |
+| --- | ---: | --- |
+| `pnpm exec vitest run tests/unit/features/land-demand-tax-annex.test.ts tests/unit/stores/land-demand.test.ts tests/unit/components/land-demand-review.test.ts tests/unit/components/land-demand-wizard.test.ts` | 0 | 4 个测试文件、65 个测试通过。 |
+| `pnpm test` | 0 | 45 个测试文件、254 个测试通过。 |
+| `pnpm typecheck` | 0 | 应用与 E2E TypeScript 检查通过。 |
+| `pnpm lint` | 0 | 产品 ESLint 零警告通过。 |
+| `pnpm stylelint` | 0 | 样式检查通过。 |
+| `pnpm build` | 0 | 微信小程序构建通过；主包 844 KB。 |
+| `pnpm verify:generated-runtime` | 0 | Generated runtime contract verified。 |
+| `git diff --check` | 0 | 无空白错误；仅有 Windows LF→CRLF 转换提示。 |
+
 ## 完税证明多文件与响应式网格（2026-08-27，实际结果）
 
 - 将完税证明从单文件恢复为不限总数；移除 `max=1` 和 `config.count=1`，TDesign `source="messageFile"` 继续使用图片/视频数组触发微信 `all` 文件选择，可选图片、Office、PDF 等文件。
