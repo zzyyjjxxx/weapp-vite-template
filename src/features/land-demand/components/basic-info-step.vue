@@ -127,45 +127,19 @@ function removeTaxAnnex(): void {
         @change="changeText('tax_year', $event)"
       />
     </view>
-    <view id="tax-annex-field" data-testid="tax-annex-field" class="field field--upload">
+    <view id="tax-annex-field" data-testid="tax-annex-field" class="field">
       <view class="field__label"><text>完税证明</text><text class="field__required">*</text></view>
       <text v-if="fieldError('tax_annex')" class="field__error field__error--before-control">{{ fieldError('tax_annex') }}</text>
       <t-upload
         data-testid="tax-annex"
         :files="taxAnnexFiles"
         :max="1"
-        theme="grid"
-        :grid-config="{ column: 4, width: 160, height: 160 }"
         source="messageFile"
         :media-type="['mix']"
         :preview="false"
         @add="addTaxAnnex"
         @remove="removeTaxAnnex"
       />
-      <text class="tax-annex-upload__hint">点击上传卡片，从微信聊天文件中选择完税证明文件</text>
     </view>
   </view>
 </template>
-
-<style lang="scss">
-@use '@/styles/tokens' as *;
-
-.field--upload {
-  padding-right: 32rpx;
-  padding-bottom: 8rpx;
-  padding-left: 32rpx;
-}
-
-.field--upload > .field__error--before-control {
-  padding-right: 0;
-  padding-left: 0;
-}
-
-.tax-annex-upload__hint {
-  display: block;
-  margin-top: $space-1;
-  font-size: 24rpx;
-  line-height: 36rpx;
-  color: $color-text-secondary;
-}
-</style>

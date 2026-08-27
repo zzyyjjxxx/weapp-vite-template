@@ -109,11 +109,12 @@ describe('land demand wizard component contract', () => {
   it('uses a visible TDesign upload card for the required tax certificate', () => {
     const source = readFileSync(`${componentRoot}/basic-info-step.vue`, 'utf8')
 
-    expect(source).toContain('theme="grid"')
-    expect(source).toContain(':grid-config="{ column: 4, width: 160, height: 160 }"')
-    expect(source).toMatch(/\.field--upload\s*\{[\s\S]*padding-right:\s*32rpx;[\s\S]*padding-left:\s*32rpx;/)
-    expect(source).toMatch(/\.field--upload > \.field__error--before-control\s*\{[\s\S]*padding-right:\s*0;[\s\S]*padding-left:\s*0;/)
-    expect(source).not.toContain('add-content="选择完税证明文件"')
+    expect(source).toContain('<t-upload')
+    expect(source).toContain('source="messageFile"')
+    expect(source).not.toContain('theme="grid"')
+    expect(source).not.toContain(':grid-config=')
+    expect(source).not.toContain('field--upload')
+    expect(source).not.toContain('tax-annex-upload__hint')
     expect(source).toContain('最近年度税收（元）</text><text class="field__required">*</text>')
     expect(source).toContain('完税证明</text><text class="field__required">*</text>')
   })

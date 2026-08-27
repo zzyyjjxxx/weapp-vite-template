@@ -3384,6 +3384,24 @@ current worktree so the new `dist` output is loaded.
 | `pnpm verify:generated-runtime` | 0 | Generated runtime contract verified。 |
 | `pnpm analyze:budget` | 0 | 包体预算检查通过。 |
 
+## 完税证明上传改用 TDesign 默认样式（2026-08-27，实际结果）
+
+- 保留 TDesign `t-upload` 及 `source="messageFile"`、单文件限制、文件事件和数据同步逻辑。
+- 删除业务组件上的 `field--upload` 自定义内边距、上传提示文字和显式 `grid-config`，由当前安装版本的 TDesign 默认主题、默认网格尺寸和默认文件卡片样式负责渲染。
+- 未修改其它字段样式、上传数据结构或微信文件选择行为；`source="messageFile"` 仍会进入微信会话文件选择，这是 TDesign/微信小程序的既有行为。
+- 当前验证属于静态构建和单元测试；未执行微信开发者工具真机视觉验收。
+
+| 命令 / 检查 | 退出码 | 实际结果 |
+| --- | ---: | --- |
+| `pnpm exec vitest run tests/unit/components/land-demand-wizard.test.ts tests/unit/features/land-demand-tax-annex.test.ts` | 0 | 2 个测试文件、39 个测试通过。 |
+| `pnpm test` | 0 | 45 个测试文件、247 个测试通过。 |
+| `pnpm lint` | 0 | 产品 ESLint 零警告通过。 |
+| `pnpm stylelint` | 0 | 样式检查通过。 |
+| `pnpm build` | 0 | 微信小程序构建通过；主包 838 KB。 |
+| `pnpm verify:generated-runtime` | 0 | Generated runtime contract verified。 |
+| 生成 WXML 核对 | 0 | `basic-info-step.wxml` 仅保留 TDesign `t-upload` 必要属性，未发现 `field--upload`、`tax-annex-upload__hint` 或 `grid-config`。 |
+| `git diff --check` | 0 | 无空白错误；仅有 Windows LF→CRLF 转换提示。 |
+
 ## 登录输入状态诊断与 change 兜底（2026-08-26，实际结果）
 
 - 用户真机截图再次确认：原生输入框显示手机号和密码，但页面校验仍显示两项为空；这表示校验读取的响应式状态没有收到输入事件值，并不表示用户没有输入。
