@@ -29,6 +29,14 @@ useInvalidFieldScroll(() => props.errors ?? [], () => props.scrollRequest, {
 }, 'basic-info-step', () => props.active)
 
 const taxAnnexFiles = ref<TaxAnnexUploadFile[]>([])
+const taxAnnexGridConfig = {
+  column: 4,
+  width: 160,
+  height: 160,
+}
+const taxAnnexUploadConfig = {
+  count: 1,
+}
 
 watch(() => props.form.tax_annex, (value) => {
   if (taxAnnexFiles.value[0]?.url === value) {
@@ -45,7 +53,7 @@ function changeText(field: keyof LandDemandForm, detail: unknown): void {
   emit('change', { [field]: readStringDetail(detail) })
 }
 
-function addTaxAnnex(detail: unknown): void {
+function handleTaxAnnexSuccess(detail: unknown): void {
   const file = readSelectedTaxAnnex(detail)
   if (!file) {
     return
@@ -133,11 +141,11 @@ function removeTaxAnnex(): void {
       <t-upload
         data-testid="tax-annex"
         :files="taxAnnexFiles"
-        :max="1"
+        :grid-config="taxAnnexGridConfig"
+        :config="taxAnnexUploadConfig"
         source="messageFile"
-        :media-type="['mix']"
-        :preview="false"
-        @add="addTaxAnnex"
+        :media-type="['video', 'image']"
+        @success="handleTaxAnnexSuccess"
         @remove="removeTaxAnnex"
       />
     </view>
