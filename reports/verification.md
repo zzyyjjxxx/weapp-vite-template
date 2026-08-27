@@ -3402,6 +3402,19 @@ current worktree so the new `dist` output is loaded.
 | 生成 WXML 核对 | 0 | `basic-info-step.wxml` 仅保留 TDesign `t-upload` 必要属性，未发现 `field--upload`、`tax-annex-upload__hint` 或 `grid-config`。 |
 | `git diff --check` | 0 | 无空白错误；仅有 Windows LF→CRLF 转换提示。 |
 
+## 完税证明图片与字段标题左对齐（2026-08-27，实际结果）
+
+- 在完税证明上传组件外增加 `field__upload-control` 布局容器，使用与字段标题相同的 `32rpx` 左间距。
+- 未修改 TDesign `t-upload` 的图片尺寸、圆角、背景或组件内部样式。
+- 未执行微信开发者工具真机视觉验收；已通过针对性测试、小程序构建和生成运行时校验。
+
+| 命令 / 检查 | 退出码 | 实际结果 |
+| --- | ---: | --- |
+| `pnpm exec vitest run tests/unit/components/land-demand-wizard.test.ts tests/unit/features/land-demand-tax-annex.test.ts` | 0 | 2 个测试文件、39 个测试通过。 |
+| `pnpm build` | 0 | 微信小程序构建通过；主包 839 KB。 |
+| `pnpm verify:generated-runtime` | 0 | Generated runtime contract verified。 |
+| `git diff --check` | 0 | 无空白错误；仅有 Windows LF→CRLF 转换提示。 |
+
 ## 完税证明与最近年度税收字段左对齐（2026-08-27，实际结果）
 
 - 修正 `tax-annex-field` 的父级 class，使其与 `tax-year-field` 一样使用 `field field--control`。

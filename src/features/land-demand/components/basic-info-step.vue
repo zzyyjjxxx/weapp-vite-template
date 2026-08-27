@@ -138,17 +138,19 @@ function removeTaxAnnex(): void {
     <view id="tax-annex-field" data-testid="tax-annex-field" class="field field--control">
       <view class="field__label"><text>完税证明</text><text class="field__required">*</text></view>
       <text v-if="fieldError('tax_annex')" class="field__error field__error--before-control">{{ fieldError('tax_annex') }}</text>
-      <t-upload
-        data-testid="tax-annex"
-        :files="taxAnnexFiles"
-        :max="1"
-        :grid-config="taxAnnexGridConfig"
-        :config="taxAnnexUploadConfig"
-        source="messageFile"
-        :media-type="['video', 'image']"
-        @success="handleTaxAnnexSuccess"
-        @remove="removeTaxAnnex"
-      />
+      <view class="field__upload-control">
+        <t-upload
+          data-testid="tax-annex"
+          :files="taxAnnexFiles"
+          :max="1"
+          :grid-config="taxAnnexGridConfig"
+          :config="taxAnnexUploadConfig"
+          source="messageFile"
+          :media-type="['video', 'image']"
+          @success="handleTaxAnnexSuccess"
+          @remove="removeTaxAnnex"
+        />
+      </view>
     </view>
   </view>
 </template>
