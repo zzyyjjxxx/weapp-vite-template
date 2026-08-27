@@ -141,6 +141,7 @@ function removeTaxAnnex(): void {
       <t-upload
         data-testid="tax-annex"
         :files="taxAnnexFiles"
+        :max="1"
         :grid-config="taxAnnexGridConfig"
         :config="taxAnnexUploadConfig"
         source="messageFile"

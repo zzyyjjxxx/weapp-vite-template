@@ -4036,7 +4036,7 @@ current worktree so the new `dist` output is loaded.
 
 ## 完税证明上传对齐 TDesign 官方 messageFile 示例（2026-08-27，实际结果）
 
-- 已对照 TDesign 官方 `upload/_example/messageFile` 示例，将完税证明的 `t-upload` 改为同一组 `gridConfig`、`config.count`、`source`、`success` 和 `remove` 用法；不再使用业务侧自定义 `max`、`preview` 或 `add` 组合。
+- 已对照 TDesign 官方 `upload/_example/messageFile` 示例，将完税证明的 `t-upload` 改为同一组 `gridConfig`、`config.count`、`source`、`success` 和 `remove` 用法；不再使用业务侧自绘上传样式、`preview` 或 `add` 组合。
 - 当前组件未增加任何 `<style>`、自定义上传尺寸、提示文字或文件卡片样式；卡片外观由项目安装的 `tdesign-miniprogram@1.15.3` 组件资源负责渲染。
 - 业务层仍保留完税证明必填校验、表单字段同步和已保存文件回显；`source="messageFile"` 的微信会话文件选择行为保持不变。
 - 未执行微信开发者工具真机视觉验收；本轮结果证明源码、生成产物和静态测试已通过，不能替代设备端点击验收。
@@ -4052,4 +4052,18 @@ current worktree so the new `dist` output is loaded.
 | `pnpm verify:generated-runtime` | 0 | Generated runtime contract verified。 |
 | `pnpm analyze:budget` | 0 | 包体预算检查通过。 |
 | 生成 WXML 核对 | 0 | `basic-info-step.wxml` 已生成 TDesign 官方示例所需的 `files`、`grid-config`、`config`、`source="messageFile"`、`bindsuccess` 和 `bindremove`；未发现 `field--upload` 或上传提示自定义样式。 |
+| `git diff --check` | 0 | 无空白错误；仅有 Windows LF→CRLF 转换提示。 |
+
+## 完税证明限制为单文件（2026-08-27，实际结果）
+
+- 保留 TDesign 官方上传卡片和 `messageFile` 选择行为，增加组件原生 `max=1`；`config.count=1` 继续限制单次微信文件选择数量，避免重复添加多个文件。
+- 未增加尺寸、圆角、背景或文件卡片的自定义样式；`gridConfig` 仍为官方示例的 `column=4`、`width=160`、`height=160`。
+- 未执行微信开发者工具真机视觉验收；静态生成产物已确认 `max="{{1}}"`，不能替代设备端验收。
+
+| 命令 / 检查 | 退出码 | 实际结果 |
+| --- | ---: | --- |
+| `pnpm exec vitest run tests/unit/components/land-demand-wizard.test.ts tests/unit/features/land-demand-tax-annex.test.ts` | 0 | 2 个测试文件、39 个测试通过。 |
+| `pnpm build` | 0 | 微信小程序构建通过；主包 839 KB。 |
+| `pnpm verify:generated-runtime` | 0 | Generated runtime contract verified。 |
+| 生成 WXML 核对 | 0 | `basic-info-step.wxml` 已生成 `max="{{1}}"`、`grid-config`、`config`、`source="messageFile"`、`bindsuccess` 和 `bindremove`。 |
 | `git diff --check` | 0 | 无空白错误；仅有 Windows LF→CRLF 转换提示。 |
