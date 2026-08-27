@@ -1,11 +1,19 @@
 <script setup lang="ts">
 import type { FieldError, LandDemandForm } from '../models'
-import type { TaxAnnexUploadFile } from '../tax-annex'
+import type { TaxAnnexGridConfig, TaxAnnexUploadFile } from '../tax-annex'
 
-import { ref, watch } from 'wevu'
+import { nextTick, onMounted, ref, useBoundingClientRect, watch } from 'wevu'
 import { readStringDetail } from '@/platform/event-detail'
 import { useInvalidFieldScroll } from '../invalid-field-scroll'
-import { readSelectedTaxAnnex, storedTaxAnnexFile } from '../tax-annex'
+import {
+  calculateTaxAnnexGridConfig,
+  readRemovedTaxAnnexIndex,
+  readSelectedTaxAnnexFiles,
+  serializeTaxAnnexFiles,
+  storedTaxAnnexFiles,
+  TAX_ANNEX_GRID_COLUMN,
+  TAX_ANNEX_GRID_GUTTER,
+} from '../tax-annex'
 import { normalizeFieldErrorMessage } from '../validation'
 
 const props = defineProps<{
@@ -29,21 +37,54 @@ useInvalidFieldScroll(() => props.errors ?? [], () => props.scrollRequest, {
 }, 'basic-info-step', () => props.active)
 
 const taxAnnexFiles = ref<TaxAnnexUploadFile[]>([])
-const taxAnnexGridConfig = {
-  column: 1,
-  width: 160,
-  height: 160,
+const taxAnnexGridConfig = ref<TaxAnnexGridConfig>()
+const taxAnnexGridGutter = TAX_ANNEX_GRID_GUTTER
+const getTaxAnnexUploadContentRect = useBoundingClientRect()
+let taxAnnexLayoutRequest = 0
+
+function sameTaxAnnexFiles(left: readonly TaxAnnexUploadFile[], right: readonly TaxAnnexUploadFile[]): boolean {
+  return left.length === right.length && left.every((file, index) => file.url === right[index]?.url)
 }
-const taxAnnexUploadConfig = {
-  count: 1,
+
+function readViewportWidth(): number {
+  if (typeof wx !== 'undefined' && typeof wx.getWindowInfo === 'function') {
+    return wx.getWindowInfo().windowWidth
+  }
+  if (typeof wx !== 'undefined' && typeof wx.getSystemInfoSync === 'function') {
+    return wx.getSystemInfoSync().windowWidth
+  }
+  if (typeof window !== 'undefined') {
+    return window.innerWidth
+  }
+  return 0
+}
+
+async function refreshTaxAnnexGridConfig(): Promise<void> {
+  const request = ++taxAnnexLayoutRequest
+  await nextTick()
+  await new Promise<void>(resolve => setTimeout(resolve, 0))
+  const rect = await getTaxAnnexUploadContentRect('#tax-annex-upload-content')
+  const config = calculateTaxAnnexGridConfig(rect?.width ?? 0, readViewportWidth(), TAX_ANNEX_GRID_COLUMN, taxAnnexGridGutter)
+  if (request === taxAnnexLayoutRequest && config) {
+    taxAnnexGridConfig.value = config
+  }
 }
 
 watch(() => props.form.tax_annex, (value) => {
-  if (taxAnnexFiles.value[0]?.url === value) {
+  const files = storedTaxAnnexFiles(value)
+  if (sameTaxAnnexFiles(taxAnnexFiles.value, files)) {
     return
   }
-  taxAnnexFiles.value = storedTaxAnnexFile(value)
+  taxAnnexFiles.value = files
 }, { immediate: true })
+onMounted(() => {
+  void refreshTaxAnnexGridConfig()
+})
+watch(() => props.active, (active) => {
+  if (active) {
+    void refreshTaxAnnexGridConfig()
+  }
+})
 
 function fieldError(field: keyof LandDemandForm): string {
   return normalizeFieldErrorMessage(props.errors?.find(error => error.field === field)?.message ?? '')
@@ -54,18 +95,34 @@ function changeText(field: keyof LandDemandForm, detail: unknown): void {
 }
 
 function handleTaxAnnexSuccess(detail: unknown): void {
-  const file = readSelectedTaxAnnex(detail)
-  if (!file) {
+  const selectedFiles = readSelectedTaxAnnexFiles(detail)
+  if (selectedFiles.length === 0) {
     return
   }
 
-  taxAnnexFiles.value = [file]
-  emit('change', { tax_annex: file.url })
+  const files = [...taxAnnexFiles.value]
+  for (const file of selectedFiles) {
+    const index = files.findIndex(item => item.url === file.url)
+    if (index >= 0) {
+      files[index] = file
+    }
+    else {
+      files.push(file)
+    }
+  }
+  taxAnnexFiles.value = files
+  emit('change', { tax_annex: serializeTaxAnnexFiles(files) })
 }
 
-function removeTaxAnnex(): void {
-  taxAnnexFiles.value = []
-  emit('change', { tax_annex: '' })
+function removeTaxAnnex(detail: unknown): void {
+  const index = readRemovedTaxAnnexIndex(detail)
+  if (index === undefined) {
+    return
+  }
+
+  const files = taxAnnexFiles.value.filter((_, fileIndex) => fileIndex !== index)
+  taxAnnexFiles.value = files
+  emit('change', { tax_annex: serializeTaxAnnexFiles(files) })
 }
 </script>
 
@@ -139,17 +196,19 @@ function removeTaxAnnex(): void {
       <view class="field__label"><text>完税证明</text><text class="field__required">*</text></view>
       <text v-if="fieldError('tax_annex')" class="field__error field__error--before-control">{{ fieldError('tax_annex') }}</text>
       <view class="field__upload-control">
-        <t-upload
-          data-testid="tax-annex"
-          :files="taxAnnexFiles"
-          :max="1"
-          :grid-config="taxAnnexGridConfig"
-          :config="taxAnnexUploadConfig"
-          source="messageFile"
-          :media-type="['video', 'image']"
-          @success="handleTaxAnnexSuccess"
-          @remove="removeTaxAnnex"
-        />
+        <view id="tax-annex-upload-content">
+          <t-upload
+            v-if="taxAnnexGridConfig"
+            data-testid="tax-annex"
+            :files="taxAnnexFiles"
+            :grid-config="taxAnnexGridConfig"
+            :gutter="taxAnnexGridGutter"
+            source="messageFile"
+            :media-type="['video', 'image']"
+            @success="handleTaxAnnexSuccess"
+            @remove="removeTaxAnnex"
+          />
+        </view>
       </view>
     </view>
   </view>

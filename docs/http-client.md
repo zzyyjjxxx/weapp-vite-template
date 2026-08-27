@@ -73,7 +73,7 @@ phone numbers, tokens, or complete form payloads.
 
 1. 将 access/refresh token 和 `getinfo` 响应映射到认证领域模型；后端从 `landusedemand_info.phone` 返回已保存的法人手机号，没有填报记录时返回空字符串，刷新时保留已有的可编辑联系人字段。
 2. 将表单中的字符串数值转换为 JSON number，将接口响应数值转换回表单字符串；空数值不会被转换为 `0`。
-3. 只向用地需求写接口发送后端允许的 25 个业务字段，新增 `tax_year`（数字）和 `tax_annex`（完税证明文件引用），移除 `businessname`、`creditcode`、`county`、`region`、`updateuser`、`newproject` 等客户端/服务端字段。
+3. 只向用地需求写接口发送后端允许的 25 个业务字段，新增 `tax_year`（数字）和 `tax_annex`（完税证明文件引用），移除 `businessname`、`creditcode`、`county`、`region`、`updateuser`、`newproject` 等客户端/服务端字段。`tax_annex` 仍是字符串：单文件历史值保持原路径，多文件值使用 JSON 文件引用数组序列化；当前接口仍不上传文件二进制。
 4. 由后端生成 `updatetime/updateuser`；每次新增、暂存、修改或提交都会更新 `updatetime`，并以 Excel/OLE Automation 日期序列字符串保存到 `landusedemand_info.updatetime`；适配器读取后转换为前端可展示的日期时间。服务端验证码接入前，验证码挑战和校验留在本地 Mock。
 5. 写接口成功后重新读取 `getlanddemand` 的正式记录，不依赖部署版本可能返回的空 body 或成功标记；同时保持 Query 键、私有缓存清理和新增后切换修改语义。
 

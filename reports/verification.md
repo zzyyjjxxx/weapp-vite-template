@@ -3402,6 +3402,25 @@ current worktree so the new `dist` output is loaded.
 | 生成 WXML 核对 | 0 | `basic-info-step.wxml` 仅保留 TDesign `t-upload` 必要属性，未发现 `field--upload`、`tax-annex-upload__hint` 或 `grid-config`。 |
 | `git diff --check` | 0 | 无空白错误；仅有 Windows LF→CRLF 转换提示。 |
 
+## 完税证明多文件与响应式网格（2026-08-27，实际结果）
+
+- 将完税证明从单文件恢复为不限总数；移除 `max=1` 和 `config.count=1`，TDesign `source="messageFile"` 继续使用图片/视频数组触发微信 `all` 文件选择，可选图片、Office、PDF 等文件。
+- 上传成功事件现在保留全部文件，移除事件只删除对应索引；`tax_annex` 仍使用现有字符串字段，多文件引用以 JSON 数组序列化，历史单文件路径继续兼容读取。
+- 使用 Wevu `useBoundingClientRect` 实测上传内容父容器宽度，按四列和显式 `16rpx` gutter 计算卡片宽高；不再固定 `160rpx`，也不依赖会造成裁切的固定 `25%` 与卡片尺寸组合。
+- 未执行微信开发者工具真机文件选择和视觉截图验收；静态/构建结果不能替代设备端验收。
+
+| 命令 / 检查 | 退出码 | 实际结果 |
+| --- | ---: | --- |
+| `pnpm exec vitest run tests/unit/features/land-demand-tax-annex.test.ts tests/unit/components/land-demand-wizard.test.ts tests/unit/components/land-demand-review.test.ts` | 0 | 3 个测试文件、48 个测试通过。 |
+| `pnpm test` | 0 | 45 个测试文件、251 个测试通过。 |
+| `pnpm typecheck` | 0 | 应用与 E2E TypeScript 检查通过。 |
+| `pnpm lint` | 0 | 产品 ESLint 零警告通过。 |
+| `pnpm stylelint` | 0 | 样式检查通过。 |
+| `pnpm build` | 0 | 微信小程序构建通过；主包 844 KB。 |
+| `pnpm verify:generated-runtime` | 0 | Generated runtime contract verified。 |
+| 生成 WXML 核对 | 0 | `basic-info-step.wxml` 使用 `grid-config`、`gutter`、`source="messageFile"` 和事件绑定；未生成 `max` 或 `config.count` 限制。 |
+| `git diff --check` | 0 | 无空白错误；仅有 Windows LF→CRLF 转换提示。 |
+
 ## 完税证明图片与字段标题左对齐（2026-08-27，实际结果）
 
 - 在完税证明上传组件外增加 `field__upload-control` 布局容器，使用与字段标题相同的 `32rpx` 左间距。

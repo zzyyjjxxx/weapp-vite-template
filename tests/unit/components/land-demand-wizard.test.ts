@@ -52,8 +52,9 @@ describe('land demand wizard component contract', () => {
   it('preserves the selected tax annex filename while the form value syncs', () => {
     const basicInfo = readFileSync(`${componentRoot}/basic-info-step.vue`, 'utf8')
 
-    expect(basicInfo).toContain('readSelectedTaxAnnex')
-    expect(basicInfo).toContain('if (taxAnnexFiles.value[0]?.url === value)')
+    expect(basicInfo).toContain('readSelectedTaxAnnexFiles')
+    expect(basicInfo).toContain('storedTaxAnnexFiles')
+    expect(basicInfo).toContain('serializeTaxAnnexFiles')
     expect(basicInfo).toContain('@success="handleTaxAnnexSuccess"')
     expect(basicInfo).toContain('@remove="removeTaxAnnex"')
   })
@@ -108,14 +109,20 @@ describe('land demand wizard component contract', () => {
 
   it('uses a visible TDesign upload card for the required tax certificate', () => {
     const source = readFileSync(`${componentRoot}/basic-info-step.vue`, 'utf8')
+    const uploadLogic = readFileSync('src/features/land-demand/tax-annex.ts', 'utf8')
 
     expect(source).toContain('<t-upload')
     expect(source).toContain('source="messageFile"')
-    expect(source).toContain(':max="1"')
-    expect(source).toContain('column: 1')
-    expect(source).not.toContain('column: 0')
+    expect(source).not.toContain(':max=')
+    expect(source).not.toContain('taxAnnexUploadConfig')
+    expect(source).toContain('TAX_ANNEX_GRID_COLUMN')
+    expect(uploadLogic).toContain('TAX_ANNEX_GRID_COLUMN = 4')
+    expect(source).toContain('calculateTaxAnnexGridConfig')
+    expect(source).toContain('useBoundingClientRect')
+    expect(source).toContain(':gutter="taxAnnexGridGutter"')
+    expect(source).toContain('id="tax-annex-upload-content"')
+    expect(source).not.toContain('width: 160')
     expect(source).toContain(':grid-config="taxAnnexGridConfig"')
-    expect(source).toContain(':config="taxAnnexUploadConfig"')
     expect(source).toContain(':media-type="[\'video\', \'image\']"')
     expect(source).toContain('@success="handleTaxAnnexSuccess"')
     expect(source).not.toContain(':preview=')

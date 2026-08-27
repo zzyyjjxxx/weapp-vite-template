@@ -2,6 +2,7 @@ import type { LandDemandForm } from './models'
 
 import { normalizeParkValue, PARK_OPTIONS } from './dictionaries/parks'
 import { getIndustryDisplay } from './industry-selector'
+import { storedTaxAnnexFiles } from './tax-annex'
 
 export interface ReviewItem {
   field: keyof LandDemandForm
@@ -29,11 +30,12 @@ function unit(value: string, suffix: string): string {
 }
 
 function annexName(value: string): string {
-  if (!value) {
+  const files = storedTaxAnnexFiles(value)
+  if (files.length === 0) {
     return '未上传'
   }
 
-  return value.split(/[\\/]/).pop() || value
+  return files.map(file => file.name).join('、')
 }
 
 export function buildReviewGroups(form: LandDemandForm, regionName = ''): ReviewGroup[] {

@@ -52,6 +52,19 @@ describe('land demand review', () => {
       .toBe('鄞州区首南街道')
   })
 
+  it('renders all persisted tax annex filenames', () => {
+    const items = buildReviewGroups({
+      ...validForm,
+      tax_annex: JSON.stringify([
+        { url: 'tax-proof.pdf', name: 'tax-proof.pdf' },
+        { url: 'report.xlsx', name: 'report.xlsx' },
+      ]),
+    }).flatMap(group => group.items)
+
+    expect(items.find(item => item.field === 'tax_annex')?.value)
+      .toBe('tax-proof.pdf、report.xlsx')
+  })
+
   it('suppresses conditionally irrelevant values but always keeps height and weight', () => {
     const items = buildReviewGroups({
       ...validForm,
