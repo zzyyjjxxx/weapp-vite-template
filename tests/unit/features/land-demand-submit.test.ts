@@ -11,7 +11,7 @@ const validForm: LandDemandForm = {
   creditcode: '91330200MA2DEMO001',
   area: '30',
   building_area: '10000',
-  expect_park: '330203',
+  expect_park: '海曙区',
   expect_time: '2027-06',
   is_deploy: '否',
   deploy_park: [],

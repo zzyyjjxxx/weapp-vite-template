@@ -10,10 +10,10 @@ const validForm: LandDemandForm = {
   creditcode: '91330200MA2DEMO001',
   area: '30',
   building_area: '10000',
-  expect_park: '330203',
+  expect_park: '海曙区',
   expect_time: '2027-06',
   is_deploy: '是',
-  deploy_park: ['330203', '330205'],
+  deploy_park: ['海曙区', '江北区'],
   is_specialuse: '是',
   deploy_landtype: '小微园',
   deploy_height: '',
@@ -36,7 +36,7 @@ const validForm: LandDemandForm = {
 
 const original: LandDemandRecord = {
   ...validForm,
-  deploy_park: '330203',
+  deploy_park: '海曙区',
   landusedemand: '2',
   updatetime: '2026-07-28T00:00:00.000Z',
   updateuser: 'demo',
@@ -53,7 +53,8 @@ describe('land demand payload adapters', () => {
     const payload = buildSavePayload(validForm, '2')
 
     expect(payload.landusedemand).toBe('2')
-    expect(payload.deploy_park).toBe('330203,330205')
+    expect(payload.expect_park).toBe('海曙区')
+    expect(payload.deploy_park).toBe('海曙区,江北区')
     expect(payload.tax_year).toBe('1200000')
     expect(payload.tax_annex).toBe('tax-proof.pdf')
     expect(payload).not.toHaveProperty('updatetime')
@@ -71,6 +72,17 @@ describe('land demand payload adapters', () => {
         tax_year: '1200000',
         tax_annex: 'tax-proof.pdf',
       })
+  })
+
+  it('converts legacy park codes to Chinese names at the payload boundary', () => {
+    const payload = buildSavePayload({
+      ...validForm,
+      expect_park: '330203',
+      deploy_park: ['330205', '330282'],
+    }, '2')
+
+    expect(payload.expect_park).toBe('海曙区')
+    expect(payload.deploy_park).toBe('江北区,慈溪市')
   })
 
   it('preserves hidden original fields and empty optional numeric values on update', () => {

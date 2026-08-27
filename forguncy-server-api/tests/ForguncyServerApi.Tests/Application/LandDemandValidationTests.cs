@@ -106,6 +106,19 @@ public sealed class LandDemandValidationTests
     }
 
     [Fact]
+    public void Normalize_converts_legacy_park_codes_to_chinese_names()
+    {
+        var normalized = new LandDemandWriteRequest
+        {
+            ExpectPark = "330203",
+            DeployPark = "330205, 330282"
+        }.Normalize();
+
+        Assert.Equal("海曙区", normalized.ExpectPark);
+        Assert.Equal("江北区,慈溪市", normalized.DeployPark);
+    }
+
+    [Fact]
     public void Validate_submission_requires_the_approved_required_fields()
     {
         var request = new LandDemandWriteRequest

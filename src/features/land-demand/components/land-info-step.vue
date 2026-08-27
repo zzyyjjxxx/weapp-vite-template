@@ -5,7 +5,7 @@ import { ref } from 'wevu'
 import SinglePicker from '@/components/ui/single-picker/index.vue'
 import { readStringArrayDetail, readStringDetail } from '@/platform/event-detail'
 import { LAND_TYPE_OPTIONS } from '../dictionaries/land-types'
-import { EXPECT_PARK_OPTIONS, PARK_OPTIONS } from '../dictionaries/parks'
+import { EXPECT_PARK_OPTIONS, normalizeParkValue, PARK_OPTIONS } from '../dictionaries/parks'
 import { useInvalidFieldScroll } from '../invalid-field-scroll'
 import { normalizeFieldErrorMessage } from '../validation'
 import { selectDeployPark } from '../visibility'
@@ -42,7 +42,7 @@ function fieldError(field: keyof LandDemandForm): string {
 
 function selectedParkNames(): string {
   return props.form.deploy_park
-    .map(value => parkOptions.find(option => option.value === value)?.label ?? value)
+    .map(value => parkOptions.find(option => option.value === normalizeParkValue(value))?.label ?? normalizeParkValue(value))
     .join('、')
 }
 

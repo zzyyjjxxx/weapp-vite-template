@@ -11,10 +11,10 @@ const form: LandDemandForm = {
   creditcode: '91330200MA2DEMO001',
   area: '30',
   building_area: '10000',
-  expect_park: '330203',
+  expect_park: '海曙区',
   expect_time: '2027-06',
   is_deploy: '是',
-  deploy_park: ['330203'],
+  deploy_park: ['海曙区'],
   is_specialuse: '否',
   deploy_landtype: '',
   deploy_height: '8',
@@ -53,10 +53,27 @@ describe('mock land demand repository', () => {
     expect((await repository.get(form.creditcode))?.area).toBe('30')
 
     repository.setDraft(form.creditcode, { form, currentStep: 3, savedAt: 1_000 })
-    form.deploy_park.push('330205')
+    form.deploy_park.push('江北区')
     expect(repository.getDraft(form.creditcode)).toMatchObject({
       currentStep: 3,
-      form: { deploy_park: ['330203'] },
+      form: { deploy_park: ['海曙区'] },
+    })
+  })
+
+  it('stores legacy park codes as Chinese names in the mock persistence boundary', async () => {
+    const repository = createMockLandDemandRepository({ storage: createMemoryStorage() })
+
+    const saved = await repository.save({
+      ...savePayload,
+      expect_park: '330203',
+      deploy_park: '330205,330282',
+    })
+
+    expect(saved.expect_park).toBe('海曙区')
+    expect(saved.deploy_park).toBe('江北区,慈溪市')
+    await expect(repository.get(form.creditcode)).resolves.toMatchObject({
+      expect_park: '海曙区',
+      deploy_park: '江北区,慈溪市',
     })
   })
 

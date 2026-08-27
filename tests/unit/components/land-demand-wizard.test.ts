@@ -89,7 +89,8 @@ describe('land demand wizard component contract', () => {
   it('commits the complete park snapshot from the popup', () => {
     const page = readFileSync('src/pages/land-demand/index.vue', 'utf8')
 
-    expect(page).toContain('const deployParks = next.includes(\'330200\') ? [\'330200\'] : [...next]')
+    expect(page).toContain('const normalized = normalizeParkList(next)')
+    expect(page).toContain('const deployParks = normalized.includes(CITY_PARK) ? [CITY_PARK] : normalized')
     expect(page).toContain('deploy_park: deployParks')
     expect(page).not.toContain('normalizeDeployParkSnapshot')
     expect(page).not.toContain('deploy_park: changed ? selectDeployPark(current, changed) : [...next]')

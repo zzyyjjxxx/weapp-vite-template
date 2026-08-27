@@ -1,18 +1,20 @@
 import type { LandDemandForm, YesNo } from './models'
 
-const CITY_PARK = '330200'
+import { CITY_PARK, normalizeParkList, normalizeParkValue } from './dictionaries/parks'
 
 export function selectDeployPark(current: readonly string[], next: string): string[] {
-  if (next === CITY_PARK) {
-    return current.includes(CITY_PARK) ? [] : [CITY_PARK]
+  const normalizedCurrent = normalizeParkList(current)
+  const normalizedNext = normalizeParkValue(next)
+  if (normalizedNext === CITY_PARK) {
+    return normalizedCurrent.includes(CITY_PARK) ? [] : [CITY_PARK]
   }
 
-  const withoutCity = current.filter(value => value !== CITY_PARK)
-  if (withoutCity.includes(next)) {
-    return withoutCity.filter(value => value !== next)
+  const withoutCity = normalizedCurrent.filter(value => value !== CITY_PARK)
+  if (withoutCity.includes(normalizedNext)) {
+    return withoutCity.filter(value => value !== normalizedNext)
   }
 
-  return [...withoutCity, next]
+  return [...withoutCity, normalizedNext]
 }
 
 export function applySpecialUseChoice(form: LandDemandForm, value: YesNo): LandDemandForm {

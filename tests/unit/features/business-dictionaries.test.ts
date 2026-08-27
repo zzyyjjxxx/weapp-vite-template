@@ -4,28 +4,35 @@ import { getDirections, INDUSTRY_TRACK_DIRECTIONS } from '@/features/land-demand
 import { LAND_TYPE_OPTIONS } from '@/features/land-demand/dictionaries/land-types'
 import {
   EXPECT_PARK_OPTIONS,
+  normalizeParkList,
+  normalizeParkValue,
   PARK_OPTIONS,
 } from '@/features/land-demand/dictionaries/parks'
 
 describe('regional and land dictionaries', () => {
   it('keeps Ningbo mutually exclusive metadata and land type single values', () => {
     expect(PARK_OPTIONS).toEqual([
-      { value: '330200', label: '宁波市' },
-      { value: '330203', label: '海曙区' },
-      { value: '330205', label: '江北区' },
-      { value: '330206', label: '北仑区' },
-      { value: '330211', label: '镇海区' },
-      { value: '330212', label: '鄞州区' },
-      { value: '330213', label: '奉化区' },
-      { value: '330225', label: '象山县' },
-      { value: '330226', label: '宁海县' },
-      { value: '330262', label: '高新区' },
-      { value: '330281', label: '余姚市' },
-      { value: '330282', label: '慈溪市' },
-      { value: '3302821', label: '前湾新区' },
+      { value: '宁波市', label: '宁波市' },
+      { value: '海曙区', label: '海曙区' },
+      { value: '江北区', label: '江北区' },
+      { value: '北仑区', label: '北仑区' },
+      { value: '镇海区', label: '镇海区' },
+      { value: '鄞州区', label: '鄞州区' },
+      { value: '奉化区', label: '奉化区' },
+      { value: '象山县', label: '象山县' },
+      { value: '宁海县', label: '宁海县' },
+      { value: '高新区', label: '高新区' },
+      { value: '余姚市', label: '余姚市' },
+      { value: '慈溪市', label: '慈溪市' },
+      { value: '前湾新区', label: '前湾新区' },
     ])
     expect(EXPECT_PARK_OPTIONS).toBe(PARK_OPTIONS)
     expect(LAND_TYPE_OPTIONS).toEqual(['小微园', '租售型闲置空间', '租售型标准厂房', '以上皆可'])
+  })
+
+  it('normalizes legacy park codes before persistence and display', () => {
+    expect(normalizeParkValue('330203')).toBe('海曙区')
+    expect(normalizeParkList('330205, 330282')).toEqual(['江北区', '慈溪市'])
   })
 })
 

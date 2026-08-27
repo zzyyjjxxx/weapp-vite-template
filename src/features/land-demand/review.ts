@@ -1,6 +1,6 @@
 import type { LandDemandForm } from './models'
 
-import { PARK_OPTIONS } from './dictionaries/parks'
+import { normalizeParkValue, PARK_OPTIONS } from './dictionaries/parks'
 import { getIndustryDisplay } from './industry-selector'
 
 export interface ReviewItem {
@@ -16,7 +16,8 @@ export interface ReviewGroup {
 }
 
 function parkLabel(value: string): string {
-  return PARK_OPTIONS.find(option => option.value === value)?.label ?? value
+  const normalized = normalizeParkValue(value)
+  return PARK_OPTIONS.find(option => option.value === normalized)?.label ?? normalized
 }
 
 function text(value: string): string {

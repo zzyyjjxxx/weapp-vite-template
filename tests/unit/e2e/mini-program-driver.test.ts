@@ -200,7 +200,7 @@ describe('mini-program E2E driver', () => {
     vi.mocked(miniProgram.evaluate).mockResolvedValueOnce(true)
 
     await driver.getByTestId('area').fill('30')
-    await driver.getByTestId('deploy-park').fill('["330203","330200"]')
+    await driver.getByTestId('deploy-park').fill('["海曙区","宁波市"]')
 
     expect(input).toHaveBeenCalledWith('30')
     expect(trigger).not.toHaveBeenCalled()
@@ -208,7 +208,7 @@ describe('mini-program E2E driver', () => {
       expect.any(Function),
       '#land-info-step',
       'deploy_park',
-      ['330203', '330200'],
+      ['海曙区', '宁波市'],
     )
   })
 

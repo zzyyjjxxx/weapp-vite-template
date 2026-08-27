@@ -6,6 +6,8 @@ import type {
   UpdateLandDemandPayload,
 } from './models'
 
+import { normalizeParkList, normalizeParkValue } from './dictionaries/parks'
+
 function serializeForm(form: LandDemandForm, status: LandDemandStatus) {
   const {
     is_financing: _isFinancing,
@@ -16,7 +18,8 @@ function serializeForm(form: LandDemandForm, status: LandDemandStatus) {
 
   return {
     ...formWithoutLegacyFinancing,
-    deploy_park: form.deploy_park.join(','),
+    expect_park: normalizeParkValue(form.expect_park),
+    deploy_park: normalizeParkList(form.deploy_park).join(','),
     landusedemand: status,
   }
 }
@@ -45,7 +48,8 @@ export function buildUpdatePayload(
 
   return {
     ...mutableForm,
-    deploy_park: form.deploy_park.join(','),
+    expect_park: normalizeParkValue(form.expect_park),
+    deploy_park: normalizeParkList(form.deploy_park).join(','),
     landusedemand: status,
     newproject: '1',
     industryCode: original.industryCode,

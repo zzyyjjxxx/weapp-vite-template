@@ -62,7 +62,7 @@ phone numbers, tokens, or complete form payloads.
 
 ## Payload 与业务状态
 
-写入时 `landusedemand=2` 表示暂存，`landusedemand=1` 表示正式提交。读取服务端旧记录时兼容 `landusedemand=0`，它表示未提交；小程序会保留这条记录并在首次保存或提交时使用修改接口写入 `2` 或 `1`。暂存允许缺少尚未填写的必填字段，也允许条件字段暂时为空；正式提交时才校验这些必填和条件字段，其中 `tax_year` 和 `tax_annex` 也属于必填字段。新增 Payload 包含企业基础信息；修改 Payload 使用信用代码并保留页面不展示的旧字段。`deploy_park` 在表单内为数组，接口层按逗号序列化；`deploy_landtype` 是单个名称。`expect_time` 在前端统一使用 `YYYY-MM`，接口层按现有 CustomApi 的字符串契约保存为 Forguncy/Excel OLE Automation 日期序列的当月 1 日；例如数据库值 `45992` 对应 `2025-12-01`，读取后展示为 `2025-12`。服务端校验同时兼容前端发送的 `YYYY-MM` 和 Excel/OLE 日期序列。
+写入时 `landusedemand=2` 表示暂存，`landusedemand=1` 表示正式提交。读取服务端旧记录时兼容 `landusedemand=0`，它表示未提交；小程序会保留这条记录并在首次保存或提交时使用修改接口写入 `2` 或 `1`。暂存允许缺少尚未填写的必填字段，也允许条件字段暂时为空；正式提交时才校验这些必填和条件字段，其中 `tax_year` 和 `tax_annex` 也属于必填字段。新增 Payload 包含企业基础信息；修改 Payload 使用信用代码并保留页面不展示的旧字段。`expect_park` 和 `deploy_park` 按中文园区名称保存到数据库；`deploy_park` 在表单内为数组，接口层按逗号序列化。前端和服务端都会把历史区划代码规范化为中文，避免旧客户端或旧记录继续写入代码值；`deploy_landtype` 是单个名称。`expect_time` 在前端统一使用 `YYYY-MM`，接口层按现有 CustomApi 的字符串契约保存为 Forguncy/Excel OLE Automation 日期序列的当月 1 日；例如数据库值 `45992` 对应 `2025-12-01`，读取后展示为 `2025-12`。服务端校验同时兼容前端发送的 `YYYY-MM` 和 Excel/OLE 日期序列。
 
 信用代码及企业名称、区县、乡镇来自当前认证企业，本地草稿不能替换。`decimal(20,6)` 字段最多 14 位整数，`decimal(10,2)` 字段最多 8 位整数；当前 UI 最多允许 2 位小数。可选数值空字符串表示未填写，不能在适配层擅自转换为 `0`。
 

@@ -13,10 +13,10 @@ const form: LandDemandForm = {
   creditcode: '91330200EXAMPLE001',
   area: '30',
   building_area: '10000',
-  expect_park: '330203',
+  expect_park: '海曙区',
   expect_time: '2027-06',
   is_deploy: '是',
-  deploy_park: ['330203'],
+  deploy_park: ['海曙区'],
   is_specialuse: '否',
   deploy_landtype: '',
   deploy_height: '',
@@ -100,6 +100,8 @@ describe('HTTP land-demand repository', () => {
       creditcode: '91330200EXAMPLE001',
       county: 'County',
       region: 'Town',
+      expect_park: '330203',
+      deploy_park: '330205,330282',
       landusedemand: '0',
     })
     const repository = createHttpLandDemandRepository({
@@ -111,6 +113,8 @@ describe('HTTP land-demand repository', () => {
     await expect(repository.get('91330200EXAMPLE001')).resolves.toMatchObject({
       creditcode: '91330200EXAMPLE001',
       landusedemand: '0',
+      expect_park: '海曙区',
+      deploy_park: '江北区,慈溪市',
     })
   })
 
@@ -149,7 +153,8 @@ describe('HTTP land-demand repository', () => {
       investment: 1000.5,
       tax_year: 1200000.5,
       tax_annex: 'tax-proof.pdf',
-      deploy_park: '330203',
+      expect_park: '海曙区',
+      deploy_park: '海曙区',
       landusedemand: '2',
     })
     expect(body).not.toHaveProperty('businessname')

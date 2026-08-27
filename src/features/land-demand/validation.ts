@@ -2,7 +2,7 @@ import type { FieldError, LandDemandForm } from './models'
 
 import { getDirections, INDUSTRY_TRACK_DIRECTIONS } from './dictionaries/industry-tracks'
 import { LAND_TYPE_OPTIONS } from './dictionaries/land-types'
-import { PARK_OPTIONS } from './dictionaries/parks'
+import { CITY_PARK, normalizeParkValue, PARK_OPTIONS } from './dictionaries/parks'
 import { NATIONAL_INDUSTRY_OPTIONS } from './industry-selector'
 
 type Field = keyof LandDemandForm
@@ -105,12 +105,15 @@ const NATIONAL_INDUSTRY_VALUES = new Set(
 )
 const MIN_EXPECT_TIME = '2020-01'
 const MAX_EXPECT_TIME = '2040-12'
-const CITY_PARK = '330200'
 
 function hasValue(value: string | readonly string[] | null | undefined): boolean {
   return typeof value === 'string'
     ? value.trim().length > 0
     : Array.isArray(value) && value.length > 0
+}
+
+function isKnownPark(value: string): boolean {
+  return PARK_VALUES.has(normalizeParkValue(value))
 }
 
 function error(field: Field, message: string): FieldError {
@@ -141,11 +144,12 @@ function validateChoiceValue(
       return error(field, '请选择有效的调剂园区')
     }
 
-    if (value.some(park => !PARK_VALUES.has(park))) {
+    if (value.some(park => !isKnownPark(park))) {
       return error(field, '请选择有效的调剂园区')
     }
 
-    if (value.includes(CITY_PARK) && value.length > 1) {
+    const normalizedParks = value.map(normalizeParkValue)
+    if (normalizedParks.includes(CITY_PARK) && normalizedParks.length > 1) {
       return error(field, '宁波市不能与其他区域同时选择')
     }
 
@@ -158,7 +162,7 @@ function validateChoiceValue(
 
   switch (field) {
     case 'expect_park':
-      return PARK_VALUES.has(value) ? undefined : error(field, '请选择有效的意向园区')
+      return isKnownPark(value) ? undefined : error(field, '请选择有效的意向园区')
     case 'expect_time':
       return value >= MIN_EXPECT_TIME && value <= MAX_EXPECT_TIME
         ? undefined

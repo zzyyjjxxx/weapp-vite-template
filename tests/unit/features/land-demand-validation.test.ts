@@ -16,10 +16,10 @@ const validForm: LandDemandForm = {
   creditcode: '91330200MA2DEMO001',
   area: '30',
   building_area: '10000',
-  expect_park: '330203',
+  expect_park: '海曙区',
   expect_time: '2027-06',
   is_deploy: '是',
-  deploy_park: ['330203'],
+  deploy_park: ['海曙区'],
   is_specialuse: '是',
   deploy_landtype: '小微园',
   deploy_height: '',
@@ -84,7 +84,7 @@ describe('land demand validation', () => {
         .toEqual(expect.arrayContaining([expect.objectContaining({ field })]))
     }
 
-    expect(validateDraft({ ...validForm, deploy_park: ['330203', '旧园区'] }))
+    expect(validateDraft({ ...validForm, deploy_park: ['海曙区', '旧园区'] }))
       .toEqual(expect.arrayContaining([expect.objectContaining({ field: 'deploy_park' })]))
     expect(validateStep({ ...validForm, expect_park: '330299' }, 2))
       .toEqual(expect.arrayContaining([expect.objectContaining({ field: 'expect_park' })]))

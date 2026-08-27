@@ -4,6 +4,24 @@ namespace ForguncyServerApi.Application;
 
 public sealed record LandDemandWriteRequest
 {
+    private static readonly IReadOnlyDictionary<string, string> LegacyParkValues =
+        new Dictionary<string, string>(StringComparer.Ordinal)
+        {
+            ["330200"] = "宁波市",
+            ["330203"] = "海曙区",
+            ["330205"] = "江北区",
+            ["330206"] = "北仑区",
+            ["330211"] = "镇海区",
+            ["330212"] = "鄞州区",
+            ["330213"] = "奉化区",
+            ["330225"] = "象山县",
+            ["330226"] = "宁海县",
+            ["330262"] = "高新区",
+            ["330281"] = "余姚市",
+            ["330282"] = "慈溪市",
+            ["3302821"] = "前湾新区"
+        };
+
     public string? Area { get; init; }
     public decimal? BuildingArea { get; init; }
     public string? ExpectPark { get; init; }
@@ -34,10 +52,10 @@ public sealed record LandDemandWriteRequest
         this with
         {
             Area = Normalize(Area),
-            ExpectPark = Normalize(ExpectPark),
+            ExpectPark = NormalizePark(ExpectPark),
             ExpectTime = Normalize(ExpectTime),
             IsDeploy = Normalize(IsDeploy),
-            DeployPark = Normalize(DeployPark),
+            DeployPark = NormalizeParks(DeployPark),
             IsSpecialuse = Normalize(IsSpecialuse),
             DeployLandtype = Normalize(DeployLandtype),
             ProjectHydm = Normalize(ProjectHydm),
@@ -53,6 +71,37 @@ public sealed record LandDemandWriteRequest
 
     private static string? Normalize(string? value) =>
         string.IsNullOrWhiteSpace(value) ? null : value!.Trim();
+
+    private static string? NormalizePark(string? value)
+    {
+        var normalized = Normalize(value);
+        if (normalized is null)
+        {
+            return null;
+        }
+
+        return LegacyParkValues.TryGetValue(normalized, out var parkName)
+            ? parkName
+            : normalized;
+    }
+
+    private static string? NormalizeParks(string? value)
+    {
+        var normalized = Normalize(value);
+        if (normalized is null)
+        {
+            return null;
+        }
+
+        var parks = normalized
+            .Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries)
+            .Select(NormalizePark)
+            .Where(park => park is not null)
+            .Select(park => park!)
+            .ToArray();
+
+        return parks.Length == 0 ? null : string.Join(",", parks);
+    }
 }
 
 public sealed record LandDemandResponse

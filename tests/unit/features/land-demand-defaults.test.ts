@@ -30,10 +30,14 @@ describe('land demand form defaults', () => {
     })
   })
 
-  it('normalizes an existing comma-separated park value', () => {
-    const form = createLandDemandForm(enterprise, { deploy_park: '330203,330205' })
+  it('normalizes existing park values to Chinese names', () => {
+    const form = createLandDemandForm(enterprise, {
+      expect_park: '330203',
+      deploy_park: '330203,330205',
+    })
 
-    expect(form.deploy_park).toEqual(['330203', '330205'])
+    expect(form.expect_park).toBe('海曙区')
+    expect(form.deploy_park).toEqual(['海曙区', '江北区'])
   })
 
   it('restores the tax fields from a saved record', () => {

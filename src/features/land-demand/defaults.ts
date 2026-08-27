@@ -1,6 +1,7 @@
 import type { LandDemandForm, LandDemandRecordInput } from './models'
 
 import type { EnterpriseProfile } from '@/features/auth/models'
+import { normalizeParkList, normalizeParkValue } from './dictionaries/parks'
 
 function splitParks(value: string | undefined): string[] {
   return value?.split(',').map(item => item.trim()).filter(Boolean) ?? []
@@ -64,6 +65,7 @@ export function createLandDemandForm(
 
   return {
     ...form,
-    deploy_park: splitParks(deploy_park),
+    expect_park: normalizeParkValue(form.expect_park),
+    deploy_park: normalizeParkList(splitParks(deploy_park)),
   }
 }

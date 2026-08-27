@@ -19,6 +19,7 @@ import ReviewStep from '@/features/land-demand/components/review-step.vue'
 import VerificationDialog from '@/features/land-demand/components/verification-dialog.vue'
 import WizardActions from '@/features/land-demand/components/wizard-actions.vue'
 import WizardProgress from '@/features/land-demand/components/wizard-progress.vue'
+import { CITY_PARK, normalizeParkList } from '@/features/land-demand/dictionaries/parks'
 import {
   useLandDemandQuery,
   useSaveLandDemandMutation,
@@ -201,7 +202,8 @@ function setAccepted(value: boolean): void {
 }
 
 function applyDeployParkSnapshot(next: readonly string[]): void {
-  const deployParks = next.includes('330200') ? ['330200'] : [...next]
+  const normalized = normalizeParkList(next)
+  const deployParks = normalized.includes(CITY_PARK) ? [CITY_PARK] : normalized
   patchStore({
     deploy_park: deployParks,
   })

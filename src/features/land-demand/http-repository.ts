@@ -10,6 +10,7 @@ import type { ApiClient } from '@/platform/http-client'
 import type { StorageAdapter } from '@/platform/storage'
 import { ApiError } from '@/platform/http-client'
 import { createWpiStorageAdapter } from '@/platform/storage'
+import { normalizeParkList, normalizeParkValue } from './dictionaries/parks'
 import { createMockLandDemandRepository } from './repository'
 
 const GET_PATH = '/customapi/landdemandapi/getlanddemand'
@@ -176,10 +177,10 @@ function mapRecord(value: unknown): LandDemandRecord {
     region: readString(record.region),
     area: readString(record.area),
     building_area: readDecimalString(record.building_area),
-    expect_park: readString(record.expect_park),
+    expect_park: normalizeParkValue(record.expect_park),
     expect_time: readExpectTime(record.expect_time),
     is_deploy: readYesNo(record.is_deploy),
-    deploy_park: readString(record.deploy_park),
+    deploy_park: normalizeParkList(record.deploy_park).join(','),
     is_specialuse: readYesNo(record.is_specialuse),
     deploy_landtype: readString(record.deploy_landtype),
     deploy_height: readDecimalString(record.deploy_height),
@@ -231,6 +232,16 @@ function toWritePayload(payload: SaveLandDemandPayload | UpdateLandDemandPayload
       body[field] = value
     }
   }
+
+  const expectPark = readOptionalString(readRecordValue(payload, 'expect_park'))
+  if (expectPark !== undefined) {
+    body.expect_park = normalizeParkValue(expectPark)
+  }
+  const deployPark = readOptionalString(readRecordValue(payload, 'deploy_park'))
+  if (deployPark !== undefined) {
+    body.deploy_park = normalizeParkList(deployPark).join(',')
+  }
+
   for (const field of DECIMAL_FIELDS) {
     const value = readOptionalDecimal(readRecordValue(payload, field), field)
     if (value !== undefined) {

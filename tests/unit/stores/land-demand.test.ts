@@ -25,10 +25,10 @@ const form: LandDemandForm = {
   creditcode: enterprise.creditcode,
   area: '30',
   building_area: '10000',
-  expect_park: '330203',
+  expect_park: '海曙区',
   expect_time: '2027-06',
   is_deploy: '是',
-  deploy_park: ['330203'],
+  deploy_park: ['海曙区'],
   is_specialuse: '否',
   deploy_landtype: '',
   deploy_height: '',
@@ -94,7 +94,7 @@ describe('land demand store', () => {
     const record = await repository.save({
       ...form,
       creditcode: submittedEnterprise.creditcode,
-      deploy_park: '330203',
+      deploy_park: '海曙区',
       landusedemand: '1',
     })
 
@@ -116,7 +116,7 @@ describe('land demand store', () => {
     const record = await repository.save({
       ...form,
       creditcode: submittedEnterprise.creditcode,
-      deploy_park: '330203',
+      deploy_park: '海曙区',
       landusedemand: '1',
     })
 
@@ -304,7 +304,7 @@ describe('land demand store', () => {
     store.patch({ area: '31' })
     store.goToStep(5)
     store.goToStep(3)
-    const record = await repository.save({ ...form, deploy_park: '330203', landusedemand: '2' })
+    const record = await repository.save({ ...form, deploy_park: '海曙区', landusedemand: '2' })
 
     store.markPersisted(record)
     expect(store.hasRecord.value).toBe(true)

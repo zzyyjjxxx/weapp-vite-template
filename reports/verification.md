@@ -3993,3 +3993,25 @@ current worktree so the new `dist` output is loaded.
 | `pnpm build` | 0 | 微信小程序构建完成；主包 834 KB。 |
 | `pnpm verify:generated-runtime` | 0 | Generated runtime contract verified。 |
 | `pnpm analyze:budget` | 0 | 包体预算检查通过。 |
+
+## 意向园区和可调剂园区按中文名称持久化（2026-08-27，实际结果）
+
+- 园区字典的领域值已改为中文名称，`expect_park` 和逗号分隔的 `deploy_park` 写入 Payload、Mock 持久化和 HTTP Repository 时均使用中文名称。
+- 前端读取历史区划代码时会转换为中文；服务端 `LandDemandWriteRequest.Normalize()` 也会在新增/修改落库前转换，避免旧客户端把代码重新写入 `landusedemand_info`。
+- `宁波市` 与具体区县互斥规则保留；Wevu Vue SFC 的事件、组件和 Web 运行时边界未改变，仅同步了园区选项值和回显归一化，因此没有新增运行时交互风险。
+- 未执行真实数据库迁移、Forguncy 发布或微信开发者工具真机验收；已有历史行会兼容读取，并在下一次保存/修改时按中文写回。
+
+| 命令 / 检查 | 退出码 | 实际结果 |
+| --- | ---: | --- |
+| `pnpm exec vitest run tests/unit/features/business-dictionaries.test.ts tests/unit/features/land-demand-defaults.test.ts tests/unit/features/land-demand-payload.test.ts tests/unit/features/land-demand-http-repository.test.ts tests/unit/features/land-demand-repository.test.ts tests/unit/features/land-demand-visibility.test.ts tests/unit/features/land-demand-validation.test.ts tests/unit/components/land-demand-review.test.ts tests/unit/components/land-demand-wizard.test.ts tests/unit/e2e/mini-program-driver.test.ts` | 0 | 10 个测试文件、112 个测试通过。 |
+| `pnpm test` | 0 | 45 个测试文件、247 个测试通过。 |
+| `pnpm typecheck` | 0 | 应用与 E2E TypeScript 检查通过。 |
+| `pnpm lint` | 0 | 产品 ESLint 零警告通过。 |
+| `pnpm stylelint` | 0 | 样式检查通过。 |
+| `pnpm build` | 0 | 微信小程序构建通过；主包 839 KB。 |
+| `pnpm verify:generated-runtime` | 0 | Generated runtime contract verified。 |
+| `pnpm analyze:budget` | 0 | 包体预算检查通过。 |
+| `dotnet test forguncy-server-api/tests/ForguncyServerApi.Tests/ForguncyServerApi.Tests.csproj --no-restore --filter "FullyQualifiedName~LandDemandValidationTests"` | 0 | 服务端园区规范化相关测试 16 项通过。 |
+| `dotnet test forguncy-server-api/tests/ForguncyServerApi.Tests/ForguncyServerApi.Tests.csproj --no-restore` | 0 | Forguncy 服务端测试 258 项通过。 |
+| 生成产物核对 | 0 | `dist/weapp-vendors/wevu-watch.js` 已包含中文园区值、旧代码映射和 `normalizeParkValue/normalizeParkList`。 |
+| `git diff --check` | 0 | 无空白错误；仅有 Windows LF→CRLF 转换提示。 |

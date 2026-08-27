@@ -8,6 +8,7 @@ import type {
 
 import type { StorageAdapter } from '@/platform/storage'
 import { createWpiStorageAdapter } from '@/platform/storage'
+import { normalizeParkList, normalizeParkValue } from './dictionaries/parks'
 
 export type { VerificationChallenge } from './models'
 
@@ -51,7 +52,11 @@ function verificationKey(phone: string): string {
 }
 
 function cloneRecord(record: LandDemandRecord): LandDemandRecord {
-  return { ...record }
+  return {
+    ...record,
+    expect_park: normalizeParkValue(record.expect_park),
+    deploy_park: normalizeParkList(record.deploy_park).join(','),
+  }
 }
 
 function cloneDraft(draft: LandDemandDraft): LandDemandDraft {
@@ -83,6 +88,14 @@ function getUpdateUser(payload: object): string {
   return typeof candidate === 'string' && candidate ? candidate : 'demo'
 }
 
+function normalizeParkPayload<T extends { expect_park: string, deploy_park: string }>(payload: T): T {
+  return {
+    ...payload,
+    expect_park: normalizeParkValue(payload.expect_park),
+    deploy_park: normalizeParkList(payload.deploy_park).join(','),
+  }
+}
+
 function preserved<T>(incoming: T | undefined, existing: T | undefined): T | undefined {
   return incoming === undefined || incoming === '' ? existing : incoming
 }
@@ -111,9 +124,10 @@ export function createMockLandDemandRepository(options: {
         throw new Error('填报记录已存在')
       }
 
+      const normalizedPayload = normalizeParkPayload(payload)
       const updatedAt = new Date(now()).toISOString()
       const record: LandDemandRecord = {
-        ...payload,
+        ...normalizedPayload,
         updatetime: updatedAt,
         lastSubmittedAt: payload.landusedemand === '1' ? updatedAt : undefined,
         updateuser: getUpdateUser(payload),
@@ -129,14 +143,15 @@ export function createMockLandDemandRepository(options: {
         throw new Error('填报记录不存在')
       }
 
+      const normalizedPayload = normalizeParkPayload(payload)
       const updatedAt = new Date(now()).toISOString()
-      const lastSubmittedAt = payload.landusedemand === '1'
+      const lastSubmittedAt = normalizedPayload.landusedemand === '1'
         ? updatedAt
         : existing.lastSubmittedAt
           ?? (existing.landusedemand === '1' ? existing.updatetime : undefined)
       const record: LandDemandRecord = {
         ...existing,
-        ...payload,
+        ...normalizedPayload,
         county: existing.county,
         region: existing.region,
         businessname: existing.businessname,

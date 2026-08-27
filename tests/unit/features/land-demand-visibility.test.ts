@@ -14,10 +14,10 @@ const form: LandDemandForm = {
   creditcode: '91330200MA2DEMO001',
   area: '30',
   building_area: '10000',
-  expect_park: '330203',
+  expect_park: '海曙区',
   expect_time: '2027-06',
   is_deploy: '是',
-  deploy_park: ['330203'],
+  deploy_park: ['海曙区'],
   is_specialuse: '是',
   deploy_landtype: '小微园',
   deploy_height: '',
@@ -40,16 +40,17 @@ const form: LandDemandForm = {
 
 describe('land demand field visibility transitions', () => {
   it('makes Ningbo city exclusive with regional parks', () => {
-    expect(selectDeployPark(['330203'], '330200')).toEqual(['330200'])
-    expect(selectDeployPark(['330200'], '330205')).toEqual(['330205'])
+    expect(selectDeployPark(['海曙区'], '宁波市')).toEqual(['宁波市'])
+    expect(selectDeployPark(['宁波市'], '江北区')).toEqual(['江北区'])
   })
 
   it('toggles an already selected whole-city choice off', () => {
-    expect(selectDeployPark(['330200'], '330200')).toEqual([])
+    expect(selectDeployPark(['宁波市'], '宁波市')).toEqual([])
   })
 
   it('preserves multiple regional parks while toggling the draft selection', () => {
-    expect(selectDeployPark(['330203'], '330205')).toEqual(['330203', '330205'])
+    expect(selectDeployPark(['海曙区'], '江北区')).toEqual(['海曙区', '江北区'])
+    expect(selectDeployPark(['330203'], '330205')).toEqual(['海曙区', '江北区'])
   })
 
   it('does not hide or clear optional height and weight with special use', () => {
